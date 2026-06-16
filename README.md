@@ -373,6 +373,6 @@ ai-content-factory-pro/
 
 **AI Content Factory Pro** — *AI做执行，人做决策*
 
-Made with ❤️ by AI Product Manager
+
 
 </div>
