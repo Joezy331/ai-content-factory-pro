@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory Pro — TikTok Creative Agent 模块设计</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111113;
+    --bg3: #1a1a1e;
+    --card: #16161a;
+    --card2: #1e1e24;
+    --border: #2a2a30;
+    --fg: #f0f0f0;
+    --fg2: #ccc;
+    --muted: #888;
+    --red: #FE2C55;
+    --cyan: #25F4EE;
+    --pink: #FF2D78;
+    --purple: #A78BFA;
+    --orange: #FF6B35;
+    --yellow: #FFD23F;
+    --radius: 16px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 40px; padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .brand {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--red), #000);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px;
+  }
+  .header-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .header-sub { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .badge {
+    font-size: 11px; font-weight: 700;
+    padding: 5px 14px; border-radius: 20px;
+    background: var(--red); color: #fff;
+  }
+
+  /* Section */
+  .section-label {
+    font-size: 11px; font-weight: 700; color: var(--cyan);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .section-desc {
+    font-size: 14px; color: var(--muted); margin-bottom: 28px; max-width: 680px; line-height: 1.7;
+  }
+
+  /* Module intro hero */
+  .module-hero {
+    background: linear-gradient(135deg, rgba(254,44,85,0.08), rgba(37,244,238,0.06));
+    border: 1px solid rgba(254,44,85,0.15);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-hero::after {
+    content: '';
+    position: absolute; top: -60px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(254,44,85,0.12), transparent 70%);
+    border-radius: 50%;
+  }
+  .module-hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: var(--red);
+    padding: 4px 12px; border-radius: 20px;
+    background: rgba(254,44,85,0.12);
+    margin-bottom: 16px;
+  }
+  .module-hero-title {
+    font-size: 28px; font-weight: 900; margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--red), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .module-hero-desc {
+    font-size: 15px; color: var(--fg2); line-height: 1.8; max-width: 720px;
+  }
+
+  /* Feature pills */
+  .feature-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;
+  }
+  .feature-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 14px; border-radius: 20px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--fg2);
+  }
+  .feature-pill i { font-size: 11px; }
+  .feature-pill.red { border-color: rgba(254,44,85,0.3); color: var(--red); }
+  .feature-pill.cyan { border-color: rgba(37,244,238,0.3); color: var(--cyan); }
+
+  /* Mermaid */
+  .mermaid-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    margin-bottom: 48px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  .mermaid-wrap .mermaid { display: flex; justify-content: center; }
+  .mermaid-title {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    margin-bottom: 16px; text-align: center;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  /* AI识别卡片 */
+  .identify-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+  .identify-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .identify-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(254,44,85,0.4);
+  }
+  .identify-icon { font-size: 28px; margin-bottom: 10px; }
+  .identify-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .identify-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .identify-example {
+    margin-top: 10px;
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 8px;
+    background: rgba(254,44,85,0.1); color: var(--red);
+    display: inline-block;
+  }
+
+  /* Output cards */
+  .output-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .output-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .output-card:nth-child(1)::before { background: linear-gradient(90deg, var(--red), var(--orange)); }
+  .output-card:nth-child(2)::before { background: linear-gradient(90deg, var(--cyan), var(--purple)); }
+  .output-card:nth-child(3)::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+
+  .output-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .output-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .output-card:nth-child(1) .output-icon { background: rgba(254,44,85,0.15); color: var(--red); }
+  .output-card:nth-child(2) .output-icon { background: rgba(37,244,238,0.15); color: var(--cyan); }
+  .output-card:nth-child(3) .output-icon { background: rgba(255,210,63,0.15); color: var(--yellow); }
+  .output-name { font-size: 14px; font-weight: 700; }
+  .output-count { font-size: 11px; color: var(--muted); }
+  .output-desc { font-size: 13px; color: var(--fg2); line-height: 1.7; margin-bottom: 12px; }
+  .output-example {
+    background: var(--bg2);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--fg2);
+    border-left: 3px solid var(--red);
+  }
+  .output-example .tag {
+    display: inline-block;
+    padding: 2px 8px; border-radius: 4px;
+    background: rgba(254,44,85,0.1); color: var(--red);
+    font-size: 11px; font-weight: 600; margin-right: 4px;
+  }
+
+  /* Style cards */
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+  .style-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .style-card:hover {
+    transform: translateY(-2px);
+  }
+  .style-card.heal { border-left: 3px solid #7C3AED; }
+  .style-card.travel { border-left: 3px solid #25F4EE; }
+  .style-card.grow { border-left: 3px solid #FF2D78; }
+  .style-card.vlog { border-left: 3px solid #FFD23F; }
+  .style-card.couple { border-left: 3px solid #FF6B35; }
+  .style-card.study { border-left: 3px solid #60A5FA; }
+
+  .style-emoji { font-size: 24px; margin-bottom: 8px; }
+  .style-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .style-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .style-hook {
+    font-size: 12px; color: var(--fg2);
+    padding: 8px 12px; border-radius: 8px;
+    background: var(--bg2);
+    line-height: 1.6;
+  }
+  .style-hook-label {
+    font-size: 10px; font-weight: 700; color: var(--red);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 4px; display: block;
+  }
+
+  /* User flow steps */
+  .flow-steps {
+    margin-bottom: 48px;
+  }
+  .flow-step {
+    display: flex; gap: 20px;
+    margin-bottom: 0;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 23px; top: 48px; bottom: -4px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--red), var(--border));
+  }
+  .flow-step-num {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--red), #c00);
+  }
+  .flow-step-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .flow-step-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .flow-step-desc { font-size: 13px; color: var(--fg2); line-height: 1.7; }
+  .flow-step-detail {
+    margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .flow-step-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 6px;
+    background: var(--bg2); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* Value section */
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .value-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex; gap: 16px;
+  }
+  .value-num {
+    font-size: 36px; font-weight: 900; line-height: 1;
+    background: linear-gradient(135deg, var(--red), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    flex-shrink: 0;
+  }
+  .value-text {}
+  .value-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .value-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* Thinking section */
+  .thinking-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .thinking-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .thinking-q {
+    font-size: 14px; font-weight: 700; margin-bottom: 8px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .thinking-q i { color: var(--red); margin-top: 3px; flex-shrink: 0; }
+  .thinking-a {
+    font-size: 13px; color: var(--fg2); line-height: 1.8;
+    padding-left: 24px;
+  }
+  .thinking-highlight {
+    color: var(--cyan); font-weight: 600;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* Reveal */
+  .reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .page { padding: 24px 20px; }
+    .identify-grid { grid-template-columns: repeat(2, 1fr); }
+    .output-grid { grid-template-columns: 1fr; }
+    .style-grid { grid-template-columns: repeat(2, 1fr); }
+    .value-grid { grid-template-columns: 1fr; }
+    .thinking-grid { grid-template-columns: 1fr; }
+    .module-hero { padding: 24px; }
+    .module-hero-title { font-size: 22px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #1a1a2e; }
+    .card, .module-hero, .identify-card, .output-card, .style-card, .value-card, .thinking-card, .flow-step-content, .mermaid-wrap {
+      background: #fff; border-color: #ddd; color: #1a1a2e;
+    }
+    .section-desc, .module-hero-desc, .identify-desc, .output-desc, .style-desc, .value-desc, .thinking-a, .flow-step-desc { color: #555; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="brand"><i class="fab fa-tiktok"></i></div>
+      <div>
+        <div class="header-title">AI Content Factory Pro</div>
+        <div class="header-sub">TikTok Creative Agent — 模块设计</div>
+      </div>
+    </div>
+    <span class="badge">04 / 04</span>
+  </div>
+
+  <!-- Module Hero -->
+  <div class="module-hero reveal">
+    <div class="module-hero-tag"><i class="fab fa-tiktok"></i> 独立模块设计</div>
+    <div class="module-hero-title">TikTok Creative Agent</div>
+    <div class="module-hero-desc">
+      抖音创作者的核心痛点：拍了视频/照片，不知道写什么文案、配什么BGM、打什么标签。<br>
+      TikTok Creative Agent 让你<strong style="color:var(--red);">传一张图</strong>，AI 自动完成图片理解 → 赛道匹配 → 爆款文案 → 口播稿 → BGM推荐的全链路创作。
+    </div>
+    <div class="feature-pills">
+      <span class="feature-pill red"><i class="fas fa-brain"></i> AI图片理解</span>
+      <span class="feature-pill cyan"><i class="fas fa-fire"></i> 热门趋势融合</span>
+      <span class="feature-pill"><i class="fas fa-music"></i> BGM智能推荐</span>
+      <span class="feature-pill"><i class="fas fa-tags"></i> 热门标签生成</span>
+      <span class="feature-pill"><i class="fas fa-microphone"></i> 口播稿输出</span>
+      <span class="feature-pill cyan"><i class="fas fa-layer-group"></i> 6大风格体系</span>
+    </div>
+  </div>
+
+  <!-- Section: AI识别能力 -->
+  <div class="reveal">
+    <div class="section-label">AI Recognition</div>
+    <div class="section-title">AI 五维图片识别</div>
+    <div class="section-desc">上传一张图，AI 从5个维度深度理解画面内容，为后续文案生成提供精准的「画面锚点」。</div>
+  </div>
+
+  <div class="identify-grid reveal">
+    <div class="identify-card">
+      <div class="identify-icon">🧑</div>
+      <div class="identify-name">人物识别</div>
+      <div class="identify-desc">识别画面中的人物特征：性别、年龄、穿搭风格、表情、姿态</div>
+      <div class="identify-example">例：女生 · 20代 · 休闲风 · 微笑</div>
+    </div>
+    <div class="identify-card">
+      <div class="identify-icon">🏙️</div>
+      <div class="identify-name">场景识别</div>
+      <div class="identify-desc">判断拍摄场景：室内/户外、城市/自然、餐厅/街拍/旅行地</div>
+      <div class="identify-example">例：户外 · 海边 · 日落时分</div>
+    </div>
+    <div class="identify-card">
+      <div class="identify-icon">😊</div>
+      <div class="identify-name">情绪识别</div>
+      <div class="identify-desc">读取画面的情绪基调：温暖、孤独、治愈、兴奋、怀旧、文艺</div>
+      <div class="identify-example">例：温暖 · 治愈 · 仪式感</div>
+    </div>
+    <div class="identify-card">
+      <div class="identify-icon">🎨</div>
+      <div class="identify-name">色调识别</div>
+      <div class="identify-desc">分析画面色彩风格：暖调/冷调、胶片感/赛博朋克/莫兰迪/日系</div>
+      <div class="identify-example">例：暖调 · 日系 · 低饱和</div>
+    </div>
+    <div class="identify-card">
+      <div class="identify-icon">📸</div>
+      <div class="identify-name">拍摄风格</div>
+      <div class="identify-desc">判断拍摄手法：自拍/他拍、街拍/摆拍、俯拍/仰拍、胶片/数码</div>
+      <div class="identify-example">例：他拍 · 自然光 · 浅景深</div>
+    </div>
+  </div>
+
+  <!-- Section: User Flow -->
+  <div class="reveal">
+    <div class="section-label">User Flow</div>
+    <div class="section-title">用户操作流程</div>
+    <div class="section-desc">从上传到拿到全套创作素材，只需 4 步。</div>
+  </div>
+
+  <div class="flow-steps reveal">
+    <div class="flow-step">
+      <div class="flow-step-num">1</div>
+      <div class="flow-step-content">
+        <div class="flow-step-title">📤 上传图片 + 选择风格</div>
+        <div class="flow-step-desc">用户上传一张照片或视频截图，选择想要的文案风格（6种可选），也可以添加额外关键词提示。</div>
+        <div class="flow-step-detail">
+          <span class="flow-step-tag">拖拽上传</span>
+          <span class="flow-step-tag">粘贴上传</span>
+          <span class="flow-step-tag">风格选择</span>
+          <span class="flow-step-tag">关键词提示</span>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">2</div>
+      <div class="flow-step-content">
+        <div class="flow-step-title">🧠 AI 五维识别 + 趋势匹配</div>
+        <div class="flow-step-desc">AI 自动识别图片的人物、场景、情绪、色调、风格，同时抓取抖音当日热门趋势，找到「图片特征 × 热门趋势」的最佳交叉点。</div>
+        <div class="flow-step-detail">
+          <span class="flow-step-tag">5维识别</span>
+          <span class="flow-step-tag">趋势融合</span>
+          <span class="flow-step-tag">赛道匹配</span>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">3</div>
+      <div class="flow-step-content">
+        <div class="flow-step-title">✨ 生成全套创作素材</div>
+        <div class="flow-step-desc">一键生成 10-15 条文案 + 标题 + 口播稿 + 热门标签 + BGM推荐，每条文案风格不同、钩子各异。</div>
+        <div class="flow-step-detail">
+          <span class="flow-step-tag">10-15条文案</span>
+          <span class="flow-step-tag">口播稿</span>
+          <span class="flow-step-tag">BGM推荐</span>
+          <span class="flow-step-tag">热门标签</span>
+        </div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">4</div>
+      <div class="flow-step-content">
+        <div class="flow-step-title">✏️ 选择 / 编辑 / 发布</div>
+        <div class="flow-step-desc">用户浏览生成结果，选中满意的文案可一键复制，也可直接编辑修改，确认后发布到抖音。</div>
+        <div class="flow-step-detail">
+          <span class="flow-step-tag">逐条复制</span>
+          <span class="flow-step-tag">在线编辑</span>
+          <span class="flow-step-tag">批量导出</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mermaid: Flow -->
+  <div class="mermaid-wrap reveal">
+    <div class="mermaid-title">TikTok Creative Agent 交互流程</div>
+    <div class="mermaid">
+flowchart TD
+    U["👤 用户上传图片<br/>+ 选择风格 + 关键词"]
+    U --> AI
+
+    subgraph AI识别层
+        AI["🧠 AI 五维识别"]
+        P["🧑 人物识别"]
+        S["🏙️ 场景识别"]
+        E["😊 情绪识别"]
+        C["🎨 色调识别"]
+        ST["📸 风格识别"]
+        AI --> P & S & E & C & ST
+    end
+
+    subgraph 趋势融合
+        T["🔥 抖音热门趋势"]
+        M["🎯 赛道匹配引擎"]
+    end
+
+    P & S & E & C & ST --> M
+    T --> M
+    M --> G
+
+    subgraph 生成层
+        G["✨ 内容生成引擎"]
+        CP["📝 10-15条文案"]
+        TL["📌 标题"]
+        SC["🎙️ 口播稿"]
+        TG["🏷️ 热门标签"]
+        BG["🎵 BGM推荐"]
+        G --> CP & TL & SC & TG & BG
+    end
+
+    CP & TL & SC & TG & BG --> R
+
+    subgraph 用户层
+        R["👀 浏览 / 编辑 / 选择"]
+        R --> PUB["🚀 复制 / 发布"]
+    end
+
+    style U fill:#1a1a1e,color:#f0f0f0,stroke:#444
+    style AI fill:#FE2C55,color:#fff,stroke:none
+    style P fill:#2a2a30,color:#ccc,stroke:#444
+    style S fill:#2a2a30,color:#ccc,stroke:#444
+    style E fill:#2a2a30,color:#ccc,stroke:#444
+    style C fill:#2a2a30,color:#ccc,stroke:#444
+    style ST fill:#2a2a30,color:#ccc,stroke:#444
+    style T fill:#FF6B35,color:#fff,stroke:none
+    style M fill:#25F4EE,color:#111,stroke:none
+    style G fill:#7C3AED,color:#fff,stroke:none
+    style CP fill:#2a2a30,color:#ccc,stroke:#444
+    style TL fill:#2a2a30,color:#ccc,stroke:#444
+    style SC fill:#2a2a30,color:#ccc,stroke:#444
+    style TG fill:#2a2a30,color:#ccc,stroke:#444
+    style BG fill:#2a2a30,color:#ccc,stroke:#444
+    style R fill:#D97706,color:#fff,stroke:none
+    style PUB fill:#059669,color:#fff,stroke:none
+    </div>
+  </div>
+
+  <!-- Section: Output -->
+  <div class="reveal">
+    <div class="section-label">Output</div>
+    <div class="section-title">生成物一览</div>
+    <div class="section-desc">一次生成，5种创作素材，覆盖抖音创作的全部文案需求。</div>
+  </div>
+
+  <div class="output-grid reveal">
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-icon"><i class="fas fa-pen"></i></div>
+        <div>
+          <div class="output-name">爆款文案</div>
+          <div class="output-count">10-15 条 / 次</div>
+        </div>
+      </div>
+      <div class="output-desc">基于图片理解 + 热门趋势生成，每条文案有不同钩子开头，覆盖情绪型、叙事型、反差型等多种写法。</div>
+      <div class="output-example">
+        <span class="tag">治愈系</span>谁懂啊…在海边看日落的时候，整个世界都安静了🌙<br><br>
+        <span class="tag">反差型</span>万万没想到，一个人的日落比两个人还浪漫<br><br>
+        <span class="tag">共鸣型</span>建议所有人，每周至少给自己一次看日落的机会
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-icon"><i class="fas fa-heading"></i></div>
+        <div>
+          <div class="output-name">标题 + 口播稿</div>
+          <div class="output-count">各 1 份</div>
+        </div>
+      </div>
+      <div class="output-desc">标题短而抓人（适合封面文字）；口播稿有节奏、有停顿标记，拿起来就能念。</div>
+      <div class="output-example">
+        <span class="tag">标题</span>日落教会我的事<br><br>
+        <span class="tag">口播稿</span>你有没有那种…（停顿）看到某个瞬间，突然觉得一切都值得的时候？今天在海边，我好像找到了那个瞬间。
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-icon"><i class="fas fa-hashtag"></i></div>
+        <div>
+          <div class="output-name">热门标签 + BGM</div>
+          <div class="output-count">8-12 个标签 + 3首BGM</div>
+        </div>
+      </div>
+      <div class="output-desc">标签从抖音当日热词中筛选；BGM 根据画面情绪和文案风格匹配，附带推荐理由。</div>
+      <div class="output-example">
+        <span class="tag">标签</span>#日落 #海边 #治愈 #一个人也要好好生活 #浪漫<br><br>
+        <span class="tag">BGM</span>🎵《晚风》— 温暖治愈，节奏舒缓，适合日落慢镜头<br>🎵《Ocean Eyes》— 梦幻氛围，适合海边画面
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Styles -->
+  <div class="reveal">
+    <div class="section-label">Style System</div>
+    <div class="section-title">6 大风格体系</div>
+    <div class="section-desc">每种风格有专属的钩子库、语气词、尾缀和节奏模板，确保文案不是"通用生成"而是"风格定制"。</div>
+  </div>
+
+  <div class="style-grid reveal">
+    <div class="style-card heal">
+      <div class="style-emoji">🌸</div>
+      <div class="style-name">治愈系</div>
+      <div class="style-desc">温柔细腻，像朋友在耳边轻声说。适合日常、独处、慢生活类内容。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        谁懂啊… / 你有没有那种感觉 / 今天突然明白 / 原来幸福这么简单
+      </div>
+    </div>
+    <div class="style-card travel">
+      <div class="style-emoji">✈️</div>
+      <div class="style-name">旅行系</div>
+      <div class="style-desc">画面感强，带用户"云旅行"。节奏明快，信息密度适中，激发向往。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        第一视角带你 / 这个地方绝了 / 下次来这 / 朋友圈被问爆的
+      </div>
+    </div>
+    <div class="style-card grow">
+      <div class="style-emoji">💪</div>
+      <div class="style-name">成长励志</div>
+      <div class="style-desc">有力量感，先共鸣再鼓励。痛点切入，转折向上，结尾金句收束。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        建议所有人 / 狠狠拿捏 / 从今天起 / 我宣布这是最好的
+      </div>
+    </div>
+    <div class="style-card vlog">
+      <div class="style-emoji">📷</div>
+      <div class="style-name">生活Vlog</div>
+      <div class="style-desc">轻松日常，"我"视角叙事，像在跟镜头聊天。真实感 > 精致感。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        今天的一天 / 日常碎片 / 记录一下 / 生活就是这些小事
+      </div>
+    </div>
+    <div class="style-card couple">
+      <div class="style-emoji">💕</div>
+      <div class="style-name">情侣系</div>
+      <div class="style-desc">甜蜜互动，制造"磕到了"的感觉。可以搞笑可以甜，关键是两个人。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        救命他好会 / 被甜到了 / 这谁顶得住 / 又被我家那位
+      </div>
+    </div>
+    <div class="style-card study">
+      <div class="style-emoji">📚</div>
+      <div class="style-name">学习记录</div>
+      <div class="style-desc">认真但不严肃，有收获感。展示过程比展示结果更打动人。</div>
+      <div class="style-hook">
+        <span class="style-hook-label">典型钩子</span>
+        Day X / 今天又学到了 / 这个方法绝了 / 分享一个超好用的
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: User Value -->
+  <div class="reveal">
+    <div class="section-label">User Value</div>
+    <div class="section-title">用户价值</div>
+    <div class="section-desc">不是"帮你写文案"，而是"帮你从0到1完成创作"——从理解图片到输出全套素材，一气呵成。</div>
+  </div>
+
+  <div class="value-grid reveal">
+    <div class="value-card">
+      <div class="value-num">0→1</div>
+      <div class="value-text">
+        <div class="value-title">零门槛创作</div>
+        <div class="value-desc">不需要会写文案、不需要懂标签策略、不需要会选BGM，传一张图就够了。</div>
+      </div>
+    </div>
+    <div class="value-card">
+      <div class="value-num">15min</div>
+      <div class="value-text">
+        <div class="value-title">创作效率 ×10</div>
+        <div class="value-desc">传统写文案+找标签+选BGM需要1-2小时，现在15分钟内拿到全套素材。</div>
+      </div>
+    </div>
+    <div class="value-card">
+      <div class="value-num">5D</div>
+      <div class="value-text">
+        <div class="value-title">图片深度理解</div>
+        <div class="value-desc">不只是识别"这是什么"，而是理解"这表达了什么情绪、适合什么场景、能搭什么风格"。</div>
+      </div>
+    </div>
+    <div class="value-card">
+      <div class="value-num">🔥</div>
+      <div class="value-text">
+        <div class="value-title">趋势实时融合</div>
+        <div class="value-desc">不是凭空编文案，而是基于当日抖音热门趋势生成，天然自带流量基因。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Product Thinking -->
+  <div class="reveal">
+    <div class="section-label">Product Thinking</div>
+    <div class="section-title">产品思考</div>
+    <div class="section-desc">设计这个模块时，我们反复追问自己的 4 个问题。</div>
+  </div>
+
+  <div class="thinking-grid reveal">
+    <div class="thinking-card">
+      <div class="thinking-q">
+        <i class="fas fa-question-circle"></i>
+        为什么是"上传图片"而不是"输入关键词"？
+      </div>
+      <div class="thinking-a">
+        抖音创作是<span class="thinking-highlight">视觉驱动</span>的——创作者先有画面，再想文案。关键词输入假设用户"知道自己想要什么"，但大多数时候他们只有一张照片和一种感觉。图片输入降低了启动门槛，让创作从"我想写什么"变成"我拍了什么"。
+      </div>
+    </div>
+    <div class="thinking-card">
+      <div class="thinking-q">
+        <i class="fas fa-question-circle"></i>
+        为什么生成 10-15 条而不是 1 条？
+      </div>
+      <div class="thinking-a">
+        单条生成是<span class="thinking-highlight">"AI 替你写"</span>，多条生成是"AI 帮你选"。<br>创作的核心决策权应该在用户手中——提供足够多的选项，让用户做选择题而非填空题。决策成本远低于创作成本。
+      </div>
+    </div>
+    <div class="thinking-card">
+      <div class="thinking-q">
+        <i class="fas fa-question-circle"></i>
+        为什么需要 5 维识别而不是简单的图片描述？
+      </div>
+      <div class="thinking-a">
+        简单描述只能生成"说明文式"文案。5 维识别让我们能生成<span class="thinking-highlight">情绪匹配、风格对味</span>的文案——同样是海边照片，情绪识别为"治愈"和"孤独"会产出完全不同的文案。精度决定质量。
+      </div>
+    </div>
+    <div class="thinking-card">
+      <div class="thinking-q">
+        <i class="fas fa-question-circle"></i>
+        为什么 BGM 和标签是必选输出而不是可选功能？
+      </div>
+      <div class="thinking-a">
+        抖音内容的传播力 = 文案 × BGM × 标签，缺一个就少一半流量。把三者捆绑输出，是<span class="thinking-highlight">强制用户做完整创作</span>，避免"文案好但BGM不对"的常见翻车。好产品不提供选项，提供最优解。
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    AI Content Factory Pro · TikTok Creative Agent · Portfolio 04/04
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      darkMode: true,
+      background: '#16161a',
+      primaryColor: '#2a2a30',
+      primaryTextColor: '#f0f0f0',
+      primaryBorderColor: '#444',
+      lineColor: '#666',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', padding: 16, htmlLabels: true }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

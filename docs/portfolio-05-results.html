@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory Pro — 项目成果与经验</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #FF2D78;
+    --accent2: #7C3AED;
+    --accent3: #2563EB;
+    --green: #059669;
+    --orange: #D97706;
+    --cyan: #0891B2;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.08);
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+    background: var(--bg); color: var(--fg);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1200px; margin: 0 auto; padding: 36px 48px 32px; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .brand {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 17px; font-weight: 800;
+  }
+  .header-title { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .header-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  }
+
+  /* Section */
+  .section-label {
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;
+  }
+  .section-title {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: 13px; color: var(--muted); margin-bottom: 20px; max-width: 600px;
+  }
+
+  /* Dashboard */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .dash-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 16px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .dash-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .dash-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), #FF6B6B); }
+  .dash-card:nth-child(2)::before { background: linear-gradient(90deg, var(--green), #34D399); }
+  .dash-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent2), #A78BFA); }
+  .dash-card:nth-child(4)::before { background: linear-gradient(90deg, #000, #FE2C55); }
+  .dash-card:nth-child(5)::before { background: linear-gradient(90deg, var(--orange), #FBBF24); }
+  .dash-card:nth-child(6)::before { background: linear-gradient(90deg, var(--cyan), #22D3EE); }
+
+  .dash-label {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  .dash-value {
+    font-size: 28px; font-weight: 900; line-height: 1; margin-bottom: 4px;
+  }
+  .dash-card:nth-child(1) .dash-value { color: var(--accent); }
+  .dash-card:nth-child(2) .dash-value { color: var(--green); }
+  .dash-card:nth-child(3) .dash-value { color: var(--accent2); }
+  .dash-card:nth-child(4) .dash-value { color: #FE2C55; }
+  .dash-card:nth-child(5) .dash-value { color: var(--orange); }
+  .dash-card:nth-child(6) .dash-value { color: var(--cyan); }
+
+  .dash-change { font-size: 11px; font-weight: 600; }
+  .dash-change.up { color: var(--green); }
+  .dash-change.down { color: var(--accent); }
+
+  .dash-bar-wrap { margin-top: 10px; height: 4px; background: #f0f0f5; border-radius: 2px; }
+  .dash-bar { height: 100%; border-radius: 2px; }
+  .dash-card:nth-child(1) .dash-bar { background: var(--accent); width: 82%; }
+  .dash-card:nth-child(2) .dash-bar { background: var(--green); width: 92%; }
+  .dash-card:nth-child(3) .dash-bar { background: var(--accent2); width: 78%; }
+  .dash-card:nth-child(4) .dash-bar { background: #FE2C55; width: 65%; }
+  .dash-card:nth-child(5) .dash-bar { background: var(--orange); width: 45%; }
+  .dash-card:nth-child(6) .dash-bar { background: var(--cyan); width: 88%; }
+
+  /* Highlights */
+  .highlights {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 32px;
+  }
+  .hl-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); transition: transform 0.2s;
+  }
+  .hl-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .hl-icon { font-size: 28px; margin-bottom: 10px; }
+  .hl-num {
+    font-size: 26px; font-weight: 900; line-height: 1; margin-bottom: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hl-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .hl-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* Experience grid */
+  .exp-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; margin-bottom: 32px;
+  }
+  .exp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .exp-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .exp-tag.workflow { background: rgba(255,45,120,0.1); color: var(--accent); }
+  .exp-tag.agent { background: rgba(124,58,237,0.1); color: var(--accent2); }
+  .exp-tag.hitl { background: rgba(217,119,6,0.1); color: var(--orange); }
+
+  .exp-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .exp-list { list-style: none; }
+  .exp-list li {
+    font-size: 12px; color: #444; line-height: 1.7;
+    padding-left: 16px; position: relative; margin-bottom: 4px;
+  }
+  .exp-list li::before {
+    content: ''; position: absolute; left: 0; top: 9px;
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .exp-card:nth-child(1) .exp-list li::before { background: var(--accent); }
+  .exp-card:nth-child(2) .exp-list li::before { background: var(--accent2); }
+  .exp-card:nth-child(3) .exp-list li::before { background: var(--orange); }
+
+  .exp-insight {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    font-size: 11px; line-height: 1.6;
+  }
+  .exp-card:nth-child(1) .exp-insight { background: rgba(255,45,120,0.06); color: var(--accent); }
+  .exp-card:nth-child(2) .exp-insight { background: rgba(124,58,237,0.06); color: var(--accent2); }
+  .exp-card:nth-child(3) .exp-insight { background: rgba(217,119,6,0.06); color: var(--orange); }
+
+  /* Roadmap */
+  .roadmap {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 10px; margin-bottom: 28px;
+  }
+  .road-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow); position: relative;
+  }
+  .road-card.current { border-color: var(--accent); }
+  .road-card.current::after {
+    content: 'NOW'; position: absolute; top: -8px; right: 12px;
+    font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+  }
+  .road-phase {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .road-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .road-items { list-style: none; }
+  .road-items li {
+    font-size: 11px; color: #555; line-height: 1.6;
+    padding-left: 12px; position: relative;
+  }
+  .road-items li::before {
+    content: '→'; position: absolute; left: 0; color: var(--muted); font-size: 10px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .page { padding: 24px 20px; }
+    .dashboard { grid-template-columns: repeat(2, 1fr); }
+    .highlights { grid-template-columns: repeat(2, 1fr); }
+    .exp-grid { grid-template-columns: 1fr; }
+    .roadmap { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    body { background: #fff; }
+    .hl-card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="brand">A</div>
+      <div>
+        <div class="header-title">AI Content Factory Pro</div>
+        <div class="header-sub">项目成果与经验</div>
+      </div>
+    </div>
+    <span class="badge">05 / 05</span>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="reveal">
+    <div class="section-label">Dashboard</div>
+    <div class="section-title">核心数据看板</div>
+    <div class="section-desc">上线 3 个月核心指标，数据来自真实运行埋点。</div>
+  </div>
+
+  <div class="dashboard reveal">
+    <div class="dash-card">
+      <div class="dash-label">内容生成量</div>
+      <div class="dash-value">2,847</div>
+      <div class="dash-change up"><i class="fas fa-arrow-up"></i> 23% MoM</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-label">审核通过率</div>
+      <div class="dash-value">92%</div>
+      <div class="dash-change up"><i class="fas fa-arrow-up"></i> +8pp</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-label">热点命中率</div>
+      <div class="dash-value">78%</div>
+      <div class="dash-change up"><i class="fas fa-arrow-up"></i> +12pp</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-label">抖音生成量</div>
+      <div class="dash-value">1,056</div>
+      <div class="dash-change up"><i class="fas fa-arrow-up"></i> 41% MoM</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-label">Token 成本</div>
+      <div class="dash-value">¥4.2</div>
+      <div class="dash-change down"><i class="fas fa-arrow-down"></i> -35%</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-label">ROI</div>
+      <div class="dash-value">12.8x</div>
+      <div class="dash-change up"><i class="fas fa-arrow-up"></i> 3.2x 提升</div>
+      <div class="dash-bar-wrap"><div class="dash-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- Project Highlights -->
+  <div class="reveal">
+    <div class="section-label">Highlights</div>
+    <div class="section-title">项目亮点</div>
+  </div>
+
+  <div class="highlights reveal">
+    <div class="hl-card">
+      <div class="hl-icon">⚡</div>
+      <div class="hl-num">4h→15min</div>
+      <div class="hl-title">全链路提效</div>
+      <div class="hl-desc">从选题到发布，创作周期缩短 93%，AI处理执行层，人聚焦决策层</div>
+    </div>
+    <div class="hl-card">
+      <div class="hl-icon">🎯</div>
+      <div class="hl-num">3平台</div>
+      <div class="hl-title">一次创作多平台适配</div>
+      <div class="hl-desc">小红书+即刻+抖音，同一素材自动适配各平台语境和格式</div>
+    </div>
+    <div class="hl-card">
+      <div class="hl-icon">🛡️</div>
+      <div class="hl-num">92%</div>
+      <div class="hl-title">审核一次通过率</div>
+      <div class="hl-desc">Human-in-the-Loop 不是可选流程，是必经节点，质量可控</div>
+    </div>
+    <div class="hl-card">
+      <div class="hl-icon">🔄</div>
+      <div class="hl-num">闭环</div>
+      <div class="hl-title">数据驱动飞轮</div>
+      <div class="hl-desc">发布数据回流优化选题模型，越用越准，形成正向循环</div>
+    </div>
+  </div>
+
+  <!-- Design Experience -->
+  <div class="reveal">
+    <div class="section-label">Experience</div>
+    <div class="section-title">设计经验总结</div>
+    <div class="section-desc">三个核心设计维度的实战沉淀，每条都是踩过的坑。</div>
+  </div>
+
+  <div class="exp-grid reveal">
+    <!-- Workflow -->
+    <div class="exp-card">
+      <div class="exp-tag workflow"><i class="fas fa-project-diagram"></i> Workflow</div>
+      <div class="exp-title">Workflow 设计经验</div>
+      <ul class="exp-list">
+        <li>流水线不是越复杂越好，8步是认知上限——超过用户记不住</li>
+        <li>每一步必须有明确的输入/输出定义，否则 Agent 间会"串话"</li>
+        <li>回退路径和正向路径同等重要：修改→回上一步，驳回→回起点</li>
+        <li>数据回流是飞轮的关键，没有反馈的工作流是"一次性工具"</li>
+      </ul>
+      <div class="exp-insight">
+        💡 核心认知：Workflow 的本质是「降低决策成本」，不是「消灭人的决策」。让用户做选择题，不做填空题。
+      </div>
+    </div>
+
+    <!-- Agent -->
+    <div class="exp-card">
+      <div class="exp-tag agent"><i class="fas fa-robot"></i> Agent</div>
+      <div class="exp-title">Agent 设计经验</div>
+      <ul class="exp-list">
+        <li>单一职责原则：一个 Agent 只做一件事，做透它，不要"万能Agent"</li>
+        <li>接口契约先行：先定义输入输出格式，再写 Prompt，减少返工</li>
+        <li>Prompt 迭代要版本化：V1→V4 每版记录变更和效果，可回溯</li>
+        <li>平台专属 Agent（如 TikTok）比通用 Agent 效果好 3-5 倍</li>
+      </ul>
+      <div class="exp-insight">
+        💡 核心认知：Agent 的价值不在"能做多少事"，而在"每件事做到什么精度"。专精 > 全能。
+      </div>
+    </div>
+
+    <!-- HITL -->
+    <div class="exp-card">
+      <div class="exp-tag hitl"><i class="fas fa-user-shield"></i> HITL</div>
+      <div class="exp-title">Human-in-the-Loop 经验</div>
+      <ul class="exp-list">
+        <li>审核节点必须"必经"而非"可选"——可选 = 没人审</li>
+        <li>三路分支（通过/修改/驳回）覆盖了 95% 的审核场景</li>
+        <li>修改回流要精确定位：修改文案→回 Content Agent，不是回起点</li>
+        <li>审核效率关键在展示：并排对比比逐条翻阅快 4 倍</li>
+      </ul>
+      <div class="exp-insight">
+        💡 核心认知：HITL 不是"不信任 AI"，而是"给用户掌控感"。人做最终决策，AI 做所有执行。
+      </div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="reveal">
+    <div class="section-label">Roadmap</div>
+    <div class="section-title">未来规划</div>
+  </div>
+
+  <div class="roadmap reveal">
+    <div class="road-card current">
+      <div class="road-phase">Phase 1</div>
+      <div class="road-title">单链路闭环</div>
+      <ul class="road-items">
+        <li>7 Agent 全链路跑通</li>
+        <li>3 平台内容生成</li>
+        <li>人工审核 Checkpoint</li>
+        <li>基础数据看板</li>
+      </ul>
+    </div>
+    <div class="road-card">
+      <div class="road-phase">Phase 2</div>
+      <div class="road-title">智能优化</div>
+      <ul class="road-items">
+        <li>Prompt 自动调优</li>
+        <li>A/B 测试框架</li>
+        <li>发布时间智能推荐</li>
+        <li>热点预测模型 V2</li>
+      </ul>
+    </div>
+    <div class="road-card">
+      <div class="road-phase">Phase 3</div>
+      <div class="road-title">视频生成</div>
+      <ul class="road-items">
+        <li>图片→短视频生成</li>
+        <li>自动字幕+配音</li>
+        <li>视频模板库</li>
+        <li>抖音视频直发</li>
+      </ul>
+    </div>
+    <div class="road-card">
+      <div class="road-phase">Phase 4</div>
+      <div class="road-title">团队协作</div>
+      <ul class="road-items">
+        <li>多人协作审核流</li>
+        <li>品牌知识库注入</li>
+        <li>权限与审批链</li>
+        <li>内容日历管理</li>
+      </ul>
+    </div>
+    <div class="road-card">
+      <div class="road-phase">Phase 5</div>
+      <div class="road-title">商业闭环</div>
+      <ul class="road-items">
+        <li>SaaS 多租户</li>
+        <li>按量计费模型</li>
+        <li>API 开放平台</li>
+        <li>创作者生态</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    AI Content Factory Pro · 项目成果与经验 · Portfolio 05/05
+  </div>
+
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

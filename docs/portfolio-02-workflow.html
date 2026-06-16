@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory Pro - Workflow 设计</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --pink: #D4537E; --pink-light: #FBEAF0;
+    --purple: #534AB7; --purple-light: #EEEDFE;
+    --teal: #0F6E56; --teal-light: #E1F5EE;
+    --blue: #378ADD; --blue-light: #E6F1FB;
+    --amber: #BA7517; --amber-light: #FAEEDA;
+    --green: #639922; --green-light: #EAF3DE;
+    --red: #E24B4A; --red-light: #FCEBEB;
+    --g50: #F9F8F6; --g100: #F1EFE8; --g200: #E5E3DC;
+    --g400: #888780; --g600: #5F5E5A; --g800: #3A3A38; --g900: #1A1A1A;
+    --r: 12px; --rs: 8px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter','Noto Sans SC',-apple-system,sans-serif;
+    background: var(--g50); color: var(--g800); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page { max-width:960px; margin:0 auto; padding:36px 40px 40px; }
+
+  .header {
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:28px; padding-bottom:18px; border-bottom:1px solid var(--g200);
+  }
+  .header-icon {
+    width:42px; height:42px; background:var(--purple); border-radius:11px;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px;
+  }
+  .header h1 { font-size:20px; font-weight:700; color:var(--g900); }
+  .header-sub { font-size:12px; color:var(--g400); margin-top:2px; }
+  .header-right { margin-left:auto; }
+  .badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:5px 12px; background:var(--purple-light); color:var(--purple);
+    border-radius:16px; font-size:11px; font-weight:500;
+  }
+
+  .block { margin-bottom:28px; }
+  .stitle { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .stitle-dot { width:7px; height:7px; border-radius:50%; }
+  .stitle h2 { font-size:15px; font-weight:600; color:var(--g900); }
+  .stitle span { font-size:11px; color:var(--g400); }
+
+  /* Mermaid container */
+  .mermaid-wrap {
+    background:#fff; border-radius:var(--r); padding:24px;
+    border:1px solid var(--g200); margin-bottom:20px;
+    display:flex; justify-content:center;
+  }
+  .mermaid svg { max-width:100%; }
+
+  /* Flow cards */
+  .flow-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .flow-card {
+    background:#fff; border-radius:var(--rs); padding:14px 16px;
+    border:1px solid var(--g200);
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .flow-card:hover { border-color: var(--g400); }
+  .flow-card-num {
+    position:absolute; top:10px; right:12px;
+    font-size:10px; font-weight:600; color:var(--g200);
+  }
+  .flow-card-head {
+    display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  }
+  .flow-card-icon {
+    width:28px; height:28px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:#fff; flex-shrink:0;
+  }
+  .flow-card-title { font-size:13px; font-weight:600; color:var(--g900); }
+  .flow-card-agent { font-size:10px; font-weight:500; }
+  .flow-card-desc { font-size:11px; color:var(--g600); line-height:1.55; margin-bottom:6px; }
+  .flow-card-value {
+    display:flex; align-items:flex-start; gap:6px;
+    padding:6px 8px; border-radius:5px; background:var(--g50);
+  }
+  .flow-card-value i { font-size:10px; margin-top:2px; }
+  .flow-card-value span { font-size:10px; line-height:1.5; }
+
+  /* Arrow between cards */
+  .flow-arrow-row {
+    display:flex; justify-content:center; padding:2px 0;
+    color: var(--g200); font-size:14px;
+  }
+
+  /* HITL highlight */
+  .hitl-card {
+    border: 2px solid var(--amber) !important;
+    background: #FFFBF5 !important;
+  }
+
+  /* Principle box */
+  .principle-box {
+    background:#fff; border-radius:var(--r); padding:18px 20px;
+    border:2px dashed var(--g200); margin-top:4px;
+  }
+  .principle-title {
+    font-size:12px; font-weight:600; color:var(--purple); margin-bottom:6px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .principle-text { font-size:12px; line-height:1.7; color:var(--g600); }
+  .principle-text strong { color:var(--g900); }
+
+  .footer {
+    margin-top:24px; padding-top:14px; border-top:1px solid var(--g200);
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:10px; color:var(--g400);
+  }
+
+  @media print {
+    body { background:#fff; }
+    .page { padding:16px 24px; }
+  }
+  @media (max-width:768px) {
+    .page { padding:20px 16px; }
+    .flow-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon"><i class="fas fa-project-diagram"></i></div>
+    <div>
+      <h1>AI Content Factory Pro</h1>
+      <div class="header-sub">Workflow Design & Agent Architecture</div>
+    </div>
+    <div class="header-right">
+      <span class="badge"><i class="fas fa-file-alt"></i> 作品集 02/04</span>
+    </div>
+  </div>
+
+  <!-- Mermaid Flow -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--purple);"></div>
+      <h2>Workflow 全景流程</h2>
+      <span>End-to-End Pipeline</span>
+    </div>
+    <div class="mermaid-wrap">
+      <div class="mermaid">
+flowchart TD
+    A["🔥 热点发现<br/>Trend Agent"] --> B["🔍 热点筛选<br/>Filter Agent"]
+    B --> C["✍️ 内容生成<br/>Writer Agent"]
+    C --> D["🎨 图片生成<br/>Visual Agent"]
+    D --> E["📱 平台适配<br/>Adapter Agent"]
+    E --> F["👤 人工审核<br/>HITL Checkpoint"]
+    F -->|通过| G["🚀 一键发布<br/>Publish Agent"]
+    F -->|修改| C
+    F -->|拒绝| B
+    G --> H["📊 数据回流<br/>Analytics Agent"]
+    H -.->|反馈优化| A
+    H -.->|反馈优化| C
+
+    style A fill:#FCEBEB,stroke:#E24B4A,stroke-width:2px,color:#E24B4A
+    style B fill:#E6F1FB,stroke:#378ADD,stroke-width:2px,color:#378ADD
+    style C fill:#EEEDFE,stroke:#534AB7,stroke-width:2px,color:#534AB7
+    style D fill:#E1F5EE,stroke:#0F6E56,stroke-width:2px,color:#0F6E56
+    style E fill:#FAEEDA,stroke:#BA7517,stroke-width:2px,color:#BA7517
+    style F fill:#FFF8EB,stroke:#BA7517,stroke-width:3px,color:#BA7517
+    style G fill:#EAF3DE,stroke:#639922,stroke-width:2px,color:#639922
+    style H fill:#FBEAF0,stroke:#D4537E,stroke-width:2px,color:#D4537E
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow Detail Cards -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--blue);"></div>
+      <h2>流程详解与用户价值</h2>
+      <span>Step-by-Step Breakdown</span>
+    </div>
+    <div class="flow-grid">
+
+      <!-- 01 -->
+      <div class="flow-card">
+        <div class="flow-card-num">01</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--red);"><i class="fas fa-fire"></i></div>
+          <div>
+            <div class="flow-card-title">热点发现</div>
+            <div class="flow-card-agent" style="color:var(--red);">Trend Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">实时抓取微博热搜、抖音热榜、小红书趋势、百度指数等多平台数据，AI 识别上升期热点并预测趋势曲线。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>从"刷手机找选题"变为"系统推选题"，节省 70% 选题时间，热点响应速度提升 10x</span>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="flow-card">
+        <div class="flow-card-num">02</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--blue);"><i class="fas fa-filter"></i></div>
+          <div>
+            <div class="flow-card-title">热点筛选</div>
+            <div class="flow-card-agent" style="color:var(--blue);">Filter Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">结合用户定位、历史爆款数据、竞争度分析，从海量热点中筛选出与创作者赛道匹配的高潜力选题。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>不再"什么火追什么"，而是"什么火且适合我追什么"，提高爆款命中率</span>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="flow-card">
+        <div class="flow-card-num">03</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--purple);"><i class="fas fa-pen-nib"></i></div>
+          <div>
+            <div class="flow-card-title">内容生成</div>
+            <div class="flow-card-agent" style="color:var(--purple);">Writer Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">基于筛选后的热点 + 用户主题方向，并行生成 10-15 条不同风格文案。支持小红书种草体、抖音爆款钩子体、即刻观点体等。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>让用户"选"而非"写"，10s 出稿 vs 手写 2h，决策成本远低于创作成本</span>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="flow-card">
+        <div class="flow-card-num">04</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--teal);"><i class="fas fa-image"></i></div>
+          <div>
+            <div class="flow-card-title">图片生成</div>
+            <div class="flow-card-agent" style="color:var(--teal);">Visual Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">根据文案语义自动生成配图，支持竖版 9:16（抖音）、方图 1:1（小红书）、横版 16:9 多比例输出，零版权风险。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>图文一体生成确保强关联，告别"文不对图"和找图版权焦虑</span>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="flow-card">
+        <div class="flow-card-num">05</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--amber);"><i class="fas fa-mobile-screen-button"></i></div>
+          <div>
+            <div class="flow-card-title">平台适配</div>
+            <div class="flow-card-agent" style="color:var(--amber);">Adapter Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">将同一内容自动转写为不同平台风格：小红书图文种草体、抖音短视频爆款体、即刻深度观点体，保持核心信息一致。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>一次创作，三平台分发，定制化适配比通用改写转化率高 3-5x</span>
+        </div>
+      </div>
+
+      <!-- 06 HITL -->
+      <div class="flow-card hitl-card">
+        <div class="flow-card-num">06</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--amber);"><i class="fas fa-user-check"></i></div>
+          <div>
+            <div class="flow-card-title">人工审核</div>
+            <div class="flow-card-agent" style="color:var(--amber);">HITL Checkpoint ⚡</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">三级审批机制：<strong>通过</strong>→进入发布 / <strong>修改</strong>→回退内容生成 / <strong>拒绝</strong>→回退选题筛选。确保内容 100% 经过人类确认。</div>
+        <div class="flow-card-value" style="background:#FFF8EB;">
+          <i class="fas fa-shield-halved" style="color:var(--amber);"></i>
+          <span><strong>设计核心：</strong>完全自动化=信任崩塌。HITL 是安全阀+质量阀，人做最终决策，AI 做执行</span>
+        </div>
+      </div>
+
+      <!-- 07 -->
+      <div class="flow-card">
+        <div class="flow-card-num">07</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--green);"><i class="fas fa-rocket"></i></div>
+          <div>
+            <div class="flow-card-title">一键发布</div>
+            <div class="flow-card-agent" style="color:var(--green);">Publish Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">审核通过后一键同步至小红书、抖音、即刻，支持定时发布、最优时段推荐，最大化内容曝光。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>消除"做好了懒得发"的最后一公里流失，发布效率提升 5x</span>
+        </div>
+      </div>
+
+      <!-- 08 -->
+      <div class="flow-card">
+        <div class="flow-card-num">08</div>
+        <div class="flow-card-head">
+          <div class="flow-card-icon" style="background:var(--pink);"><i class="fas fa-chart-line"></i></div>
+          <div>
+            <div class="flow-card-title">数据回流</div>
+            <div class="flow-card-agent" style="color:var(--pink);">Analytics Agent</div>
+          </div>
+        </div>
+        <div class="flow-card-desc">追踪发布后的阅读/互动/转化数据，自动归因爆款因子，将数据反馈回热点发现和内容生成环节，形成闭环优化。</div>
+        <div class="flow-card-value">
+          <i class="fas fa-heart" style="color:var(--pink);"></i>
+          <span><strong>用户价值：</strong>"生产→发布→反馈→优化"飞轮效应，越用越准，爆款率持续提升</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mermaid - Agent Architecture -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--teal);"></div>
+      <h2>Agent 架构关系</h2>
+      <span>Agent Collaboration Map</span>
+    </div>
+    <div class="mermaid-wrap">
+      <div class="mermaid">
+flowchart LR
+    subgraph Input ["🎯 用户输入"]
+      I["主题关键词"]
+    end
+
+    subgraph Agents ["🤖 Agent 层"]
+      T["Trend<br/>热点发现"]
+      F["Filter<br/>热点筛选"]
+      W["Writer<br/>内容生成"]
+      V["Visual<br/>图片生成"]
+      A["Adapter<br/>平台适配"]
+    end
+
+    subgraph HITL ["👤 人工层"]
+      H["HITL<br/>审核决策"]
+    end
+
+    subgraph Output ["📤 输出层"]
+      P["Publish<br/>发布"]
+      D["Analytics<br/>数据回流"]
+    end
+
+    I --> T --> F --> W --> V --> A --> H
+    H -->|✅ 通过| P --> D
+    H -->|✏️ 修改| W
+    H -->|❌ 拒绝| F
+    D -.->|反馈| T
+    D -.->|反馈| W
+
+    style Input fill:#FBEAF0,stroke:#D4537E,color:#D4537E
+    style Agents fill:#EEEDFE,stroke:#534AB7,color:#534AB7
+    style HITL fill:#FFF8EB,stroke:#BA7517,color:#BA7517
+    style Output fill:#EAF3DE,stroke:#639922,color:#639922
+      </div>
+    </div>
+  </div>
+
+  <!-- Principle -->
+  <div class="principle-box">
+    <div class="principle-title">
+      <i class="fas fa-compass"></i> Workflow 设计原则
+    </div>
+    <div class="principle-text">
+      <strong>1. AI 做执行，人做决策</strong> — Agent 负责高重复、高耗时的执行层，人类保留创意方向与最终审核权。<br>
+      <strong>2. 闭环飞轮，而非单向流水线</strong> — 数据回流反哺选题和生成策略，每次循环都在提升爆款命中率。<br>
+      <strong>3. 透明可干预，而非黑箱自动化</strong> — 每个节点可回退、可修改，HITL 是安全阀也是信任锚点。<br>
+      <strong>4. 平台定制，而非通用改写</strong> — 小红书种草、抖音钩子、即刻观点，每种平台有独立适配策略。
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>AI Content Factory Pro · Portfolio 02/04</span>
+    <span>Workflow 设计</span>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#EEEDFE',
+      primaryTextColor: '#3A3A38',
+      primaryBorderColor: '#534AB7',
+      lineColor: '#888780',
+      secondaryColor: '#F1EFE8',
+      tertiaryColor: '#F9F8F6',
+      fontFamily: 'Inter, Noto Sans SC, sans-serif',
+      fontSize: '13px'
+    },
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis',
+      padding: 16
+    }
+  });
+</script>
+</body>
+</html>

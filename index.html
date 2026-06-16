@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory — 小红书/即刻/抖音 爆款文案自动生成器</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --kitty-primary: #FF6B9D;
+  --kitty-light: #FF91B4;
+  --kitty-dark: #E91E63;
+  --kitty-50: #FFF0F5;
+  --kitty-100: #FFE0EB;
+  --kitty-200: #FFBDD1;
+  --kitty-300: #FF91B4;
+  --kitty-400: #FF6B9D;
+  --kitty-500: #E91E63;
+  --cream-bg: #FFFDF9;
+  --cream-card: #FFF8F0;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 107, 157, 0.12);
+  --glass-shadow: 0 8px 32px rgba(255, 107, 157, 0.08);
+  --node-shadow: 0 4px 24px rgba(255, 107, 157, 0.13);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+  background: var(--cream-bg);
+  color: #1a1a2e;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ========== Sidebar ========== */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border-right: 1px solid var(--glass-border);
+  display: flex; flex-direction: column;
+  z-index: 100; transition: transform 0.3s;
+}
+.sidebar-logo {
+  padding: 24px; border-bottom: 1px solid rgba(255,107,157,0.08);
+  display: flex; align-items: center; gap: 12px;
+}
+.sidebar-logo-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, #FF6B9D, #FF91B4);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 15px rgba(255,107,157,0.3);
+  color: white; font-size: 18px;
+}
+.sidebar-logo h1 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+.sidebar-logo p { font-size: 11px; color: var(--kitty-400); font-weight: 500; }
+.sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 500; color: #6B7280;
+  cursor: pointer; transition: all 0.2s; text-decoration: none; position: relative;
+}
+.nav-item:hover { color: var(--kitty-400); background: rgba(255,107,157,0.04); padding-left: 20px; }
+.nav-item.active {
+  color: var(--kitty-500);
+  background: linear-gradient(135deg, rgba(255,107,157,0.08), rgba(255,145,180,0.06));
+  border: 1px solid rgba(255,107,157,0.15);
+}
+.nav-item.active i { color: var(--kitty-400); }
+.nav-item i { width: 18px; text-align: center; font-size: 15px; }
+.sidebar-bottom { padding: 16px; border-top: 1px solid rgba(255,107,157,0.08); }
+.sidebar-bottom-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px; text-align: center;
+}
+.sidebar-bottom-card p:first-child { font-size: 11px; color: #9CA3AF; }
+.sidebar-bottom-card p:last-child { font-size: 12px; font-weight: 600; color: var(--kitty-400); margin-top: 2px; }
+
+/* ========== Main ========== */
+.main-content { margin-left: 240px; flex: 1; min-height: 100vh; }
+.page-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.page-header h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+.page-header .subtitle { font-size: 14px; color: #9CA3AF; margin-top: 2px; }
+.page-header-right { display: flex; align-items: center; gap: 12px; }
+.header-bell { position: relative; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #9CA3AF; }
+.header-bell:hover { background: var(--kitty-50); }
+.header-bell .dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; background: var(--kitty-400); border-radius: 50%; }
+.header-avatar {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--kitty-300), var(--kitty-400));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 14px; box-shadow: 0 4px 12px rgba(255,107,157,0.25);
+}
+
+/* ========== Pages ========== */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+
+/* ========== Glass Card ========== */
+.glass-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  border-radius: 16px; padding: 24px; transition: all 0.3s;
+}
+.glass-card:hover { box-shadow: 0 12px 40px rgba(255,107,157,0.15); transform: translateY(-2px); }
+
+/* ========== Buttons ========== */
+.btn-kitty {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 12px;
+  background: linear-gradient(135deg, #FF6B9D, #FF91B4);
+  color: white; font-weight: 500; font-size: 14px;
+  border: none; cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,107,157,0.3); transition: all 0.3s;
+}
+.btn-kitty:hover { box-shadow: 0 6px 20px rgba(255,107,157,0.45); transform: translateY(-1px); }
+.btn-kitty:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-kitty-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 12px;
+  border: 1px solid var(--kitty-400); background: transparent;
+  color: var(--kitty-400); font-weight: 500; font-size: 14px;
+  cursor: pointer; transition: all 0.3s;
+}
+.btn-kitty-outline:hover { background: rgba(255,107,157,0.06); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 12px;
+  background: transparent; border: none;
+  color: #6B7280; font-weight: 500; font-size: 13px;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { background: rgba(255,107,157,0.06); color: var(--kitty-400); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 10px; }
+
+/* ========== Badges ========== */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-pending { background: rgba(251,191,36,0.1); color: #D97706; border: 1px solid rgba(251,191,36,0.2); }
+.badge-approved { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
+.badge-modified { background: rgba(59,130,246,0.1); color: #2563EB; border: 1px solid rgba(59,130,246,0.2); }
+.badge-rejected { background: rgba(239,68,68,0.1); color: #DC2626; border: 1px solid rgba(239,68,68,0.2); }
+
+/* ========== stat cards ========== */
+.stat-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  border-radius: 16px; padding: 20px; position: relative; overflow: hidden; transition: all 0.3s;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #FF6B9D, #FF91B4, #FFBDD1);
+  border-radius: 2px 2px 0 0;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,107,157,0.15); }
+.stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; margin-bottom: 12px; }
+.stat-value { font-size: 24px; font-weight: 700; color: #1a1a2e; }
+.stat-label { font-size: 12px; color: #9CA3AF; margin-top: 4px; }
+
+/* ========== Grid ========== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+
+/* ========== Hero ========== */
+.hero-banner {
+  position: relative; overflow: hidden;
+  border-radius: 24px; padding: 36px 40px;
+  background: linear-gradient(135deg, #FF6B9D 0%, #FF91B4 50%, #FFBDD1 100%);
+  color: white;
+}
+.hero-banner .deco { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.1); }
+.hero-banner .deco-1 { width: 240px; height: 240px; right: -40px; top: -40px; }
+.hero-banner .deco-2 { width: 160px; height: 160px; right: 60px; bottom: -60px; background: rgba(255,255,255,0.05); }
+.hero-tag { display: inline-flex; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,0.2); font-size: 12px; font-weight: 500; backdrop-filter: blur(10px); }
+.hero-title { font-size: 30px; font-weight: 700; margin: 14px 0 10px; position: relative; z-index: 1; }
+.hero-desc { font-size: 14px; color: rgba(255,255,255,0.85); max-width: 520px; line-height: 1.7; position: relative; z-index: 1; }
+.hero-actions { display: flex; gap: 12px; margin-top: 24px; position: relative; z-index: 1; }
+.hero-btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 12px;
+  background: white; color: var(--kitty-500);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.2s;
+}
+.hero-btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 12px;
+  background: rgba(255,255,255,0.15); color: white;
+  font-weight: 500; font-size: 14px; text-decoration: none;
+  backdrop-filter: blur(10px); transition: all 0.2s;
+}
+
+/* ========== Workflow Canvas (Dify/Coze Style) ========== */
+.workflow-canvas {
+  position: relative;
+  min-height: 520px;
+  background: rgba(255,255,255,0.45);
+  border: 1px solid rgba(255,107,157,0.08);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.workflow-canvas::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255,107,157,0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+.wf-node {
+  position: absolute;
+  width: 240px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: var(--node-shadow);
+  border: 1.5px solid rgba(255,107,157,0.18);
+  cursor: pointer;
+  transition: all 0.3s;
+  z-index: 2;
+}
+.wf-node:hover {
+  box-shadow: 0 8px 32px rgba(255,107,157,0.22);
+  transform: translateY(-3px);
+  border-color: var(--kitty-400);
+}
+.wf-node.running {
+  border-color: var(--kitty-400);
+  box-shadow: 0 0 0 4px rgba(255,107,157,0.15), var(--node-shadow);
+}
+.wf-node.done {
+  border-color: #10B981;
+  box-shadow: 0 0 0 4px rgba(16,185,129,0.1), var(--node-shadow);
+}
+.wf-node-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255,107,157,0.06);
+}
+.wf-node-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: white; flex-shrink: 0;
+}
+.wf-node-title { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+.wf-node-subtitle { font-size: 11px; color: #9CA3AF; }
+.wf-node-body { padding: 12px 16px 14px; font-size: 12px; color: #6B7280; line-height: 1.6; }
+.wf-node-status {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255,107,157,0.06);
+  font-size: 11px; color: #9CA3AF;
+}
+.wf-node-status .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #D1D5DB;
+}
+.wf-node-status .dot.running { background: var(--kitty-400); animation: pulse 1.2s infinite; }
+.wf-node-status .dot.done { background: #10B981; }
+.wf-connector {
+  position: absolute; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.wf-connector-line {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255,107,157,0.3), rgba(255,107,157,0.6));
+}
+.wf-connector-arrow {
+  position: absolute; right: -1px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  border-left: 7px solid rgba(255,107,157,0.6);
+}
+.wf-connector-label {
+  position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; color: #9CA3AF; white-space: nowrap;
+  background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 8px;
+}
+
+/* ========== SVG connection lines ========== */
+.wf-svg-lines {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
+
+/* ========== Workflow Canvas SVG line animation ========== */
+.wf-svg-lines path {
+  transition: stroke 0.3s, opacity 0.3s;
+}
+.wf-svg-lines path.animated {
+  animation: dashFlow 1.2s linear infinite;
+}
+@keyframes dashFlow {
+  to { stroke-dashoffset: -26; }
+}
+
+/* ========== HITL Node special glow ========== */
+.wf-node.hitl-waiting {
+  border-color: #FBBF24;
+  box-shadow: 0 0 0 4px rgba(251,191,36,0.12), var(--node-shadow);
+  animation: nodeGlow 2s ease-in-out infinite;
+}
+@keyframes nodeGlow {
+  0%,100% { box-shadow: 0 0 0 4px rgba(251,191,36,0.12), var(--node-shadow); }
+  50% { box-shadow: 0 0 0 8px rgba(251,191,36,0.08), var(--node-shadow); }
+}
+
+/* ========== Review Modal ========== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 32px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto;
+  background: white; border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.15);
+  border: 1px solid rgba(255,107,157,0.1);
+}
+
+/* ========== Animations ========== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes nodeGlow { 0%,100% { box-shadow: 0 0 0 4px rgba(255,107,157,0.1), var(--node-shadow); } 50% { box-shadow: 0 0 0 8px rgba(255,107,157,0.08), var(--node-shadow); } }
+.animate-in { animation: fadeIn 0.5s ease forwards; }
+.animate-spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ========== Misc ========== */
+.section-title {
+  font-size: 15px; font-weight: 600; color: #1a1a2e;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+}
+.section-title i { color: var(--kitty-400); }
+
+.input-kitty {
+  width: 100%; padding: 10px 16px; border-radius: 12px;
+  border: 1px solid rgba(255,107,157,0.2);
+  background: rgba(255,255,255,0.7); font-size: 14px; outline: none;
+  font-family: inherit; transition: all 0.2s; resize: none;
+}
+.input-kitty:focus { border-color: var(--kitty-400); box-shadow: 0 0 0 3px rgba(255,107,157,0.1); }
+
+/* ========== Platform tags ========== */
+.platform-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.platform-xhs { background: linear-gradient(135deg, #FF2442, #FF6B81); color: white; }
+.platform-jinjie { background: linear-gradient(135deg, #FF9100, #FFB347); color: white; }
+.platform-douyin { background: linear-gradient(135deg, #111111, #333333); color: white; }
+.platform-douyin i { color: #FE2C55; }
+
+/* ========== Douyin Page ========== */
+.dy-card {
+  background: rgba(20,20,20,0.9) !important;
+  border: 1px solid rgba(254,44,85,0.12) !important;
+}
+.dy-card .section-title { color: #eee !important; }
+.dy-niche-btn {
+  padding: 7px 14px; border-radius: 20px; border: 1px solid rgba(254,44,85,0.3);
+  background: transparent; color: #aaa; font-size: 13px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.dy-niche-btn:hover { border-color: #FE2C55; color: #FE2C55; }
+.dy-niche-btn.active {
+  background: linear-gradient(135deg, #FE2C55, #ff6b8a);
+  border-color: transparent; color: white; font-weight: 600;
+}
+.dy-style-tag {
+  padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+  background: transparent; color: #888; font-size: 12px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.dy-style-tag:hover { border-color: rgba(37,244,238,0.4); color: #25F4EE; }
+.dy-style-tag.active {
+  background: rgba(37,244,238,0.1); border-color: rgba(37,244,238,0.5); color: #25F4EE; font-weight: 600;
+}
+.dy-gen-btn {
+  width: 100%; padding: 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #FE2C55 0%, #ff6b8a 50%, #FE2C55 100%);
+  background-size: 200% auto;
+  border: none; color: white; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; display: flex; align-items: center;
+  justify-content: center; gap: 10px; transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(254,44,85,0.3);
+}
+.dy-gen-btn:hover { background-position: right center; box-shadow: 0 6px 28px rgba(254,44,85,0.5); transform: translateY(-1px); }
+.dy-gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.dy-copy-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px; padding: 16px; position: relative; transition: all 0.2s;
+}
+.dy-copy-card:hover { border-color: rgba(254,44,85,0.3); background: rgba(254,44,85,0.04); }
+.dy-copy-card .dy-copy-num {
+  position: absolute; top: 12px; right: 12px;
+  width: 22px; height: 22px; border-radius: 50%; background: rgba(254,44,85,0.15);
+  color: #FE2C55; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.dy-copy-actions {
+  display: flex; gap: 8px; margin-top: 12px; opacity: 0; transition: opacity 0.2s;
+}
+.dy-copy-card:hover .dy-copy-actions { opacity: 1; }
+.dy-copy-action-btn {
+  padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+  background: transparent; color: #888; font-size: 12px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.dy-copy-action-btn:hover { border-color: #FE2C55; color: #FE2C55; }
+.dy-style-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  background: rgba(254,44,85,0.12); color: #FE2C55;
+}
+/* Loading shimmer for Douyin */
+@keyframes dyShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.dy-skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: dyShimmer 1.5s infinite;
+  border-radius: 8px; height: 16px;
+}
+@keyframes dyPulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+.dy-generating .dy-gen-btn { animation: dyPulse 1.5s infinite; }
+.jj-card {
+  background: rgba(20,20,20,0.9) !important;
+  border: 1px solid rgba(255,107,53,0.12) !important;
+}
+.jj-card .section-title { color: #eee !important; }
+.jj-cat-btn {
+  padding: 7px 14px; border-radius: 20px; border: 1px solid rgba(255,107,53,0.3);
+  background: transparent; color: #aaa; font-size: 13px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.jj-cat-btn:hover { border-color: #FF6B35; color: #FF6B35; }
+.jj-cat-btn.active {
+  background: linear-gradient(135deg, #FF6B35, #ff8c42);
+  border-color: transparent; color: white; font-weight: 600;
+}
+.jj-style-tag {
+  padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+  background: transparent; color: #888; font-size: 12px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.jj-style-tag:hover { border-color: rgba(255,210,63,0.4); color: #FFD23F; }
+.jj-style-tag.active {
+  background: rgba(255,210,63,0.1); border-color: rgba(255,210,63,0.5); color: #FFD23F; font-weight: 600;
+}
+.jj-gen-btn {
+  width: 100%; padding: 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #FF6B35 0%, #ff8c42 50%, #FF6B35 100%);
+  background-size: 200% auto;
+  border: none; color: white; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; display: flex; align-items: center;
+  justify-content: center; gap: 10px; transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+}
+.jj-gen-btn:hover { background-position: right center; box-shadow: 0 6px 28px rgba(255,107,53,0.5); transform: translateY(-1px); }
+.jj-gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.jj-copy-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px; padding: 16px; position: relative; transition: all 0.2s;
+}
+.jj-copy-card:hover { border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.04); }
+.jj-copy-card .jj-copy-num {
+  position: absolute; top: 12px; right: 12px;
+  width: 22px; height: 22px; border-radius: 50%; background: rgba(255,107,53,0.15);
+  color: #FF6B35; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.jj-copy-actions { display: flex; gap: 8px; margin-top: 12px; opacity: 0; transition: opacity 0.2s; }
+.jj-copy-card:hover .jj-copy-actions { opacity: 1; }
+.jj-copy-action-btn {
+  padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+  background: transparent; color: #888; font-size: 12px; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.jj-copy-action-btn:hover { border-color: #FF6B35; color: #FF6B35; }
+.jj-style-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  background: rgba(255,107,53,0.12); color: #FF6B35;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.2); border-radius: 3px; }
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon"><i class="fas fa-sparkles"></i></div>
+    <div>
+      <h1>AI Content</h1>
+      <p>Factory ✨</p>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="home" onclick="switchPage('home')">
+      <i class="fas fa-home"></i> 首页概览
+    </a>
+    <a class="nav-item" data-page="workflow" onclick="switchPage('workflow')">
+      <i class="fas fa-diagram-project"></i> 工作流编排
+    </a>
+    <a class="nav-item" data-page="topics" onclick="switchPage('topics')">
+      <i class="fas fa-fire"></i> 热点捕捉
+    </a>
+    <a class="nav-item" data-page="generate" onclick="switchPage('generate')">
+      <i class="fas fa-wand-magic-sparkles"></i> 内容生成
+    </a>
+    <a class="nav-item" data-page="review" onclick="switchPage('review')">
+      <i class="fas fa-clipboard-check"></i> 人工审核
+    </a>
+    <a class="nav-item" data-page="dashboard" onclick="switchPage('dashboard')">
+      <i class="fas fa-chart-bar"></i> 数据看板
+    </a>
+    <a class="nav-item" data-page="douyin" onclick="switchPage('douyin')">
+      <i class="fab fa-tiktok"></i> 抖音爆款文案
+    </a>
+    <a class="nav-item" data-page="jinjie" onclick="switchPage('jinjie')">
+      <i class="fas fa-bolt"></i> 即刻短文
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-bottom-card">
+      <p>🎯 目标平台</p>
+      <p>小红书 · 即刻 · 抖音</p>
+    </div>
+  </div>
+</aside>
+
+<!-- ========== Main Content ========== -->
+<div class="main-content">
+
+<!-- ====== PAGE: HOME ====== -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div>
+        <h1>AI Content Factory</h1>
+        <p class="subtitle">小红书/即刻/抖音 AI 爆款文案自动生成器 ✨</p>
+    </div>
+    <div class="page-header-right">
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:32px; display:flex; flex-direction:column; gap:32px;">
+
+    <!-- Hero -->
+    <div class="hero-banner">
+      <div class="deco deco-1"></div>
+      <div class="deco deco-2"></div>
+      <div style="position:relative; z-index:1;">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <span class="hero-tag">🤖 Multi-Agent 协同</span>
+          <span class="hero-tag">📱 小红书 & 即刻</span>
+          <span class="hero-tag" style="background:rgba(254,44,85,0.12);color:#FE2C55;">🎬 抖音</span>
+          <span class="hero-tag">v2.0</span>
+        </div>
+        <h2 class="hero-title">爆款文案自动矩阵生成器</h2>
+        <p class="hero-desc">
+          基于 Dify/Coze 工作流编排思想，3个核心节点自动化完成<br>
+          「热点捕捉 → 爆款文案生成 → 配图生成」，人工只需一键审批 ✅<br>
+          <span style="color:var(--kitty-400);">新增抖音专属页面 — 上传图片，一键生成10-15条爆款文案 🎬</span>
+        </p>
+        <div class="hero-actions">
+          <a href="javascript:void(0)" onclick="switchPage('workflow')" class="hero-btn-primary">
+            查看工作流 <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('douyin')" class="hero-btn-secondary" style="border-color:#FE2C55;color:#FE2C55;">
+            抖音文案 <i class="fab fa-tiktok"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pain Point -->
+    <div class="glass-card" style="border-left: 4px solid var(--kitty-400);">
+      <div class="section-title"><i class="fas fa-triangle-exclamation"></i> 痛点分析</div>
+      <div class="grid-3" style="margin-top: 4px;">
+        <div style="text-align:center; padding: 16px;">
+          <div style="font-size: 36px; margin-bottom: 8px;">🔍</div>
+          <p style="font-size: 14px; font-weight: 600; color: #374151;">找选题难</p>
+          <p style="font-size: 12px; color: #9CA3AF; margin-top: 4px; line-height: 1.6;">每天花2小时刷热点<br>还不一定能找到爆款选题</p>
+        </div>
+        <div style="text-align:center; padding: 16px;">
+          <div style="font-size: 36px; margin-bottom: 8px;">✍️</div>
+          <p style="font-size: 14px; font-weight: 600; color: #374151;">写文案慢</p>
+          <p style="font-size: 12px; color: #9CA3AF; margin-top: 4px; line-height: 1.6;">一篇爆款文案要反复修改<br>标题/正文/Tag 都要打磨</p>
+        </div>
+        <div style="text-align:center; padding: 16px;">
+          <div style="font-size: 36px; margin-bottom: 8px;">🖼️</div>
+          <p style="font-size: 14px; font-weight: 600; color: #374151;">配图耗时</p>
+          <p style="font-size: 12px; color: #9CA3AF; margin-top: 4px; line-height: 1.6;">找素材/做设计/调风格<br>一张图半小时起步</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4">
+      <div class="stat-card animate-in">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#FF6B9D,#FF91B4)"><i class="fas fa-file-alt"></i></div>
+        <div class="stat-value">356<span style="font-size:14px;font-weight:400;color:#9CA3AF;margin-left:4px">篇</span></div>
+        <div class="stat-label">累计生成内容</div>
+      </div>
+      <div class="stat-card animate-in">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#34D399,#10B981)"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-value">91.2<span style="font-size:14px;font-weight:400;color:#9CA3AF;margin-left:4px">%</span></div>
+        <div class="stat-label">审核通过率</div>
+      </div>
+      <div class="stat-card animate-in">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#60A5FA,#3B82F6)"><i class="fas fa-clock"></i></div>
+        <div class="stat-value">8.5<span style="font-size:14px;font-weight:400;color:#9CA3AF;margin-left:4px">s</span></div>
+        <div class="stat-label">平均生成耗时</div>
+      </div>
+      <div class="stat-card animate-in">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#FBBF24,#F59E0B)"><i class="fas fa-robot"></i></div>
+        <div class="stat-value">3<span style="font-size:14px;font-weight:400;color:#9CA3AF;margin-left:4px">个</span></div>
+        <div class="stat-label">工作流节点</div>
+      </div>
+    </div>
+
+    <!-- Workflow Preview Mini -->
+    <div class="glass-card">
+      <div class="section-title"><i class="fas fa-diagram-project"></i> 工作流概览</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap; padding: 16px 0;">
+        <!-- Node 1 -->
+        <div style="text-align:center; width:160px;">
+          <div style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(135deg,#60A5FA,#3B82F6);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;box-shadow:0 4px 15px rgba(59,130,246,0.3);">
+            <i class="fas fa-globe"></i>
+          </div>
+          <p style="font-size:13px;font-weight:600;color:#374151;">节点1: 热点捕捉</p>
+          <p style="font-size:11px;color:#9CA3AF;margin-top:2px;">Web Search Plugin</p>
+        </div>
+        <div style="color:var(--kitty-400);font-size:20px;padding:0 8px;"><i class="fas fa-arrow-right"></i></div>
+        <!-- Node 2 -->
+        <div style="text-align:center; width:160px;">
+          <div style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(135deg,#FF6B9D,#FF91B4);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;box-shadow:0 4px 15px rgba(255,107,157,0.3);">
+            <i class="fas fa-file-pen"></i>
+          </div>
+          <p style="font-size:13px;font-weight:600;color:#374151;">节点2: 爆款文案</p>
+          <p style="font-size:11px;color:#9CA3AF;margin-top:2px;">Expert Agent</p>
+        </div>
+        <div style="color:var(--kitty-400);font-size:20px;padding:0 8px;"><i class="fas fa-arrow-right"></i></div>
+        <!-- Node 3 -->
+        <div style="text-align:center; width:160px;">
+          <div style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(135deg,#A855F7,#7C3AED);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;box-shadow:0 4px 15px rgba(168,85,247,0.3);">
+            <i class="fas fa-image"></i>
+          </div>
+          <p style="font-size:13px;font-weight:600;color:#374151;">节点3: 配图生成</p>
+          <p style="font-size:11px;color:#9CA3AF;margin-top:2px;">Flux / DALL-E 3</p>
+        </div>
+        <div style="color:var(--kitty-400);font-size:20px;padding:0 8px;"><i class="fas fa-arrow-right"></i></div>
+        <!-- HITL -->
+        <div style="text-align:center; width:160px;">
+          <div style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(135deg,#FBBF24,#F59E0B);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;box-shadow:0 4px 15px rgba(251,191,36,0.3);">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <p style="font-size:13px;font-weight:600;color:#374151;">Human-in-the-loop</p>
+          <p style="font-size:11px;color:#9CA3AF;margin-top:2px;">审批流</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top: 8px;">
+        <button class="btn-kitty" onclick="switchPage('workflow')"><i class="fas fa-play"></i> 运行工作流</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== PAGE: WORKFLOW (Dify/Coze Style) ====== -->
+<div class="page" id="page-workflow">
+  <div class="page-header">
+    <div>
+      <h1>工作流编排</h1>
+      <p class="subtitle">Dify / Coze 风格 · 节点连线式工作流 🔗</p>
+    </div>
+    <div class="page-header-right">
+      <button class="btn-kitty-outline btn-sm" onclick="resetWorkflow()"><i class="fas fa-rotate-left"></i> 重置</button>
+      <button class="btn-kitty" id="run-workflow-btn" onclick="runWorkflow()">
+        <i class="fas fa-play"></i> 运行工作流
+      </button>
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px;">
+
+    <!-- Canvas -->
+    <div class="workflow-canvas" id="workflow-canvas">
+      <!-- SVG connection lines -->
+      <svg class="wf-svg-lines" id="wf-svg"></svg>
+
+      <!-- Node 1: 热点捕捉 -->
+      <div class="wf-node" id="wf-node-1" style="left: 40px; top: 80px;" onclick="showNodeDetail(1)">
+        <div class="wf-node-header">
+          <div class="wf-node-icon" style="background:linear-gradient(135deg,#60A5FA,#3B82F6)"><i class="fas fa-globe"></i></div>
+          <div>
+            <div class="wf-node-title">节点1: 热点捕捉</div>
+            <div class="wf-node-subtitle">Web Search Plugin</div>
+          </div>
+        </div>
+        <div class="wf-node-body">
+          <p>接入 Web Search 插件</p>
+          <p>每天自动抓取 <strong>科技圈/考研圈</strong> 前3热门新闻</p>
+        </div>
+        <div class="wf-node-status" id="wf-status-1">
+          <span class="dot" id="wf-dot-1"></span>
+          <span id="wf-label-1">等待运行</span>
+        </div>
+      </div>
+
+      <!-- Node 2: 爆款文案 -->
+      <div class="wf-node" id="wf-node-2" style="left: 480px; top: 80px;" onclick="showNodeDetail(2)">
+        <div class="wf-node-header">
+          <div class="wf-node-icon" style="background:linear-gradient(135deg,#FF6B9D,#FF91B4)"><i class="fas fa-file-pen"></i></div>
+          <div>
+            <div class="wf-node-title">节点2: 爆款文案</div>
+            <div class="wf-node-subtitle">小红书 Expert Agent</div>
+          </div>
+        </div>
+        <div class="wf-node-body">
+          <p>人设扩写 · 情绪价值拉满</p>
+          <p>自动生成 <strong>标题 + 正文 + Emoji + Tag</strong></p>
+          <div style="display:flex;gap:4px;margin-top:6px;">
+            <span class="platform-tag platform-xhs"><i class="fas fa-book"></i> 小红书</span>
+            <span class="platform-tag platform-jinjie"><i class="fas fa-bolt"></i> 即刻</span>
+            <span class="platform-tag platform-douyin"><i class="fab fa-tiktok"></i> 抖音</span>
+          </div>
+        </div>
+        <div class="wf-node-status" id="wf-status-2">
+          <span class="dot" id="wf-dot-2"></span>
+          <span id="wf-label-2">等待运行</span>
+        </div>
+      </div>
+
+      <!-- Node 3: 配图生成 -->
+      <div class="wf-node" id="wf-node-3" style="left: 40px; top: 340px;" onclick="showNodeDetail(3)">
+        <div class="wf-node-header">
+          <div class="wf-node-icon" style="background:linear-gradient(135deg,#A855F7,#7C3AED)"><i class="fas fa-wand-magic-sparkles"></i></div>
+          <div>
+            <div class="wf-node-title">节点3: 配图生成</div>
+            <div class="wf-node-subtitle">Flux / DALL-E 3</div>
+          </div>
+        </div>
+        <div class="wf-node-body">
+          <p>文案摘要 → Prompt</p>
+          <p>传给 <strong>Flux / DALL-E 3</strong> 节点</p>
+          <p>自动生成一张配图 🖼️</p>
+        </div>
+        <div class="wf-node-status" id="wf-status-3">
+          <span class="dot" id="wf-dot-3"></span>
+          <span id="wf-label-3">等待运行</span>
+        </div>
+      </div>
+
+      <!-- Node 4: Human-in-the-loop -->
+      <div class="wf-node" id="wf-node-4" style="left: 480px; top: 340px;" onclick="showNodeDetail(4)">
+        <div class="wf-node-header">
+          <div class="wf-node-icon" style="background:linear-gradient(135deg,#FBBF24,#F59E0B)"><i class="fas fa-user-check"></i></div>
+          <div>
+            <div class="wf-node-title">Human-in-the-loop</div>
+            <div class="wf-node-subtitle">产品经理式迭代</div>
+          </div>
+        </div>
+        <div class="wf-node-body">
+          <p>🔒 发布前审批流</p>
+          <p>需要你点一下：</p>
+          <p style="margin-top:4px;">✅ <strong>同意</strong> &nbsp; ✏️ <strong>修改意见</strong> &nbsp; ❌ <strong>驳回</strong></p>
+        </div>
+        <div class="wf-node-status" id="wf-status-4">
+          <span class="dot" id="wf-dot-4"></span>
+          <span id="wf-label-4">等待运行</span>
+        </div>
+      </div>
+
+      <!-- Result preview (hidden initially) -->
+      <div id="wf-result-panel" style="display:none; position:absolute; left: 40px; top: 560px; right: 40px; z-index: 3;">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom: Config + Logs -->
+    <div class="grid-2">
+      <div class="glass-card">
+        <div class="section-title"><i class="fas fa-sliders"></i> 工作流配置</div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label style="font-size:13px;font-weight:500;color:#374151;">目标平台</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn-kitty btn-sm" id="plat-xhs" onclick="togglePlatform('xhs')"><i class="fas fa-book"></i> 小红书</button>
+              <button class="btn-kitty-outline btn-sm" id="plat-jinjie" onclick="togglePlatform('jinjie')"><i class="fas fa-bolt"></i> 即刻</button>
+              <button class="btn-kitty-outline btn-sm" id="plat-douyin" onclick="togglePlatform('douyin')"><i class="fab fa-tiktok"></i> 抖音</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:13px;font-weight:500;color:#374151;">内容赛道</label>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              <button class="btn-kitty btn-sm" onclick="selectNiche(this)">💻 科技AI</button>
+              <button class="btn-ghost btn-sm" onclick="selectNiche(this)">📚 考研</button>
+              <button class="btn-ghost btn-sm" onclick="selectNiche(this)">💼 职场</button>
+              <button class="btn-ghost btn-sm" onclick="selectNiche(this)">🚀 创业</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:13px;font-weight:500;color:#374151;">AI模型</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn-kitty btn-sm">Qwen3</button>
+              <button class="btn-ghost btn-sm">DeepSeek</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="section-title"><i class="fas fa-terminal"></i> 运行日志</div>
+        <div id="wf-logs" style="background: #1a1a2e; border-radius: 12px; padding: 16px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; line-height: 1.8; color: #A5F3FC; max-height: 260px; overflow-y: auto;">
+          <div style="color:#6B7280;">// 点击「运行工作流」开始...</div>
+          <div style="color:#6B7280;">// 节点将按顺序执行</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: TOPICS (Node 1 Input) ====== -->
+<div class="page" id="page-topics">
+  <div class="page-header">
+    <div><h1>热点捕捉</h1><p class="subtitle">节点1 · Web Search Plugin 实时抓取 🌐</p></div>
+    <div class="page-header-right">
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; gap:8px;" id="topic-categories">
+        <button class="btn-kitty btn-sm" data-cat="科技AI" onclick="selectCategory('科技AI')">💻 科技AI</button>
+        <button class="btn-ghost btn-sm" data-cat="考研" onclick="selectCategory('考研')">📚 考研</button>
+        <button class="btn-ghost btn-sm" data-cat="职场" onclick="selectCategory('职场')">💼 职场</button>
+        <button class="btn-ghost btn-sm" data-cat="创业" onclick="selectCategory('创业')">🚀 创业</button>
+      </div>
+      <button class="btn-kitty" id="fetch-topics-btn" onclick="fetchTopics()">
+        <i class="fas fa-sync-alt" id="fetch-icon"></i> 抓取热点（Web Search）
+      </button>
+    </div>
+    <div id="topics-list"><div style="text-align:center;padding:80px 0;color:#9CA3AF;"><i class="fas fa-globe" style="font-size:48px;color:#E5E7EB;display:block;margin-bottom:12px;"></i><p>点击「抓取热点」调用 Web Search Plugin</p></div></div>
+  </div>
+</div>
+
+<!-- ====== PAGE: GENERATE (Node 2+3 Output) ====== -->
+<div class="page" id="page-generate">
+  <div class="page-header">
+    <div><h1>内容生成</h1><p class="subtitle">节点2+3 · 爆款文案 + 配图生成 ✨</p></div>
+    <div class="page-header-right">
+      <button class="btn-kitty" onclick="switchPage('workflow')"><i class="fas fa-diagram-project"></i> 返回工作流</button>
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px;" id="generate-results">
+    <div style="text-align:center;padding:80px 0;color:#9CA3AF;">
+      <i class="fas fa-wand-magic-sparkles" style="font-size:48px;color:#E5E7EB;display:block;margin-bottom:12px;"></i>
+      <p>请先运行工作流，或点击「一键生成」</p>
+      <button class="btn-kitty" style="margin-top:16px;" onclick="switchPage('workflow')"><i class="fas fa-play"></i> 去运行工作流</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: REVIEW (Human-in-the-loop) ====== -->
+<div class="page" id="page-review">
+  <div class="page-header">
+    <div><h1>人工审核</h1><p class="subtitle">Human-in-the-loop · 审批流 🔍</p></div>
+    <div class="page-header-right">
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px;">
+    <div style="display:flex; gap:8px;">
+      <button class="btn-kitty btn-sm" id="review-tab-pending" onclick="switchReviewTab('pending')"><i class="fas fa-clipboard-check"></i> 待审核 <span id="pending-count"></span></button>
+      <button class="btn-ghost btn-sm" id="review-tab-all" onclick="switchReviewTab('all')"><i class="fas fa-eye"></i> 全部记录</button>
+    </div>
+    <div id="review-items" style="display:flex; flex-direction:column; gap:16px;"></div>
+  </div>
+</div>
+
+<!-- ====== PAGE: DASHBOARD ====== -->
+<div class="page" id="page-dashboard">
+  <div class="page-header">
+    <div><h1>数据看板</h1><p class="subtitle">工作流运行数据洞察 📊</p></div>
+    <div class="page-header-right">
+      <div class="header-bell"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar"><i class="fas fa-sparkles"></i></div>
+    </div>
+  </div>
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px;">
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#FF6B9D,#FF91B4);width:36px;height:36px;border-radius:10px;font-size:14px;"><i class="fas fa-file-alt"></i></div><p style="font-size:20px;font-weight:700;color:#1a1a2e;margin-top:8px;">356</p><p style="font-size:11px;color:#9CA3AF;">累计生成</p></div>
+      <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#34D399,#10B981);width:36px;height:36px;border-radius:10px;font-size:14px;"><i class="fas fa-check-circle"></i></div><p style="font-size:20px;font-weight:700;color:#1a1a2e;margin-top:8px;">91.2%</p><p style="font-size:11px;color:#9CA3AF;">审核通过率</p></div>
+      <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#60A5FA,#3B82F6);width:36px;height:36px;border-radius:10px;font-size:14px;"><i class="fas fa-clock"></i></div><p style="font-size:20px;font-weight:700;color:#1a1a2e;margin-top:8px;">8.5s</p><p style="font-size:11px;color:#9CA3AF;">平均耗时</p></div>
+      <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#FBBF24,#F59E0B);width:36px;height:36px;border-radius:10px;font-size:14px;"><i class="fas fa-robot"></i></div><p style="font-size:20px;font-weight:700;color:#1a1a2e;margin-top:8px;">7</p><p style="font-size:11px;color:#9CA3AF;">待审核</p></div>
+    </div>
+    <!-- Charts -->
+    <div class="grid-2">
+      <div class="glass-card">
+        <div class="section-title"><i class="fas fa-chart-line"></i> 每日生成量趋势</div>
+        <div id="daily-chart" style="height:220px;"></div>
+      </div>
+      <div class="glass-card">
+        <div class="section-title"><i class="fas fa-chart-pie"></i> 审核结果分布</div>
+        <div id="donut-chart" style="display:flex;align-items:center;gap:24px;min-height:200px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ====== PAGE: DOUYIN ====== -->
+<div class="page" id="page-douyin">
+  <div class="page-header" style="background:rgba(10,10,10,0.95);border-bottom:1px solid rgba(254,44,85,0.2);">
+    <div>
+      <h1 style="color:#fff;display:flex;align-items:center;gap:10px;">
+        <span style="background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">抖音爆款文案</span>
+        <span style="font-size:13px;font-weight:400;color:#888;-webkit-text-fill-color:#888;">TikTok Style</span>
+      </h1>
+      <p class="subtitle" style="color:#666;">上传图片 → 分析风格 → 生成10-15条抖音爆款文案 🎬</p>
+    </div>
+    <div class="page-header-right">
+      <div class="header-bell" style="color:#888;"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar" style="background:linear-gradient(135deg,#FE2C55,#25F4EE);"><i class="fas fa-fire"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px; background:linear-gradient(180deg,#0a0a0a 0%,#111 100%); min-height:calc(100vh - 72px);">
+
+    <!-- Top Row: Upload + Settings -->
+    <div class="grid-2" style="gap:24px;">
+
+      <!-- Upload Zone -->
+      <div class="glass-card dy-card">
+        <div class="section-title" style="color:#fff;"><i class="fab fa-tiktok" style="color:#FE2C55;"></i> 上传参考图片</div>
+        <div id="dy-dropzone"
+          style="border:2px dashed rgba(254,44,85,0.4);border-radius:16px;padding:40px 20px;text-align:center;cursor:pointer;transition:all 0.3s;position:relative;"
+          onclick="document.getElementById('dy-file-input').click()"
+          ondragover="event.preventDefault();this.style.borderColor='#FE2C55';this.style.background='rgba(254,44,85,0.05)'"
+          ondragleave="this.style.borderColor='rgba(254,44,85,0.4)';this.style.background=''"
+          ondrop="handleDouyinDrop(event)">
+          <div id="dy-upload-hint">
+            <div style="font-size:40px;margin-bottom:12px;">📸</div>
+            <p style="color:#aaa;font-size:14px;margin-bottom:4px;">拖拽图片到此处，或点击上传</p>
+            <p style="color:#666;font-size:12px;">支持 JPG / PNG / WEBP，建议方形或竖版</p>
+          </div>
+          <img id="dy-preview-img" style="display:none;max-width:100%;max-height:240px;border-radius:12px;object-fit:cover;" alt="预览" />
+        </div>
+        <input type="file" id="dy-file-input" accept="image/*" style="display:none" onchange="handleDouyinUpload(event)">
+
+        <!-- Style Analysis Result -->
+        <div id="dy-style-result" style="display:none;margin-top:16px;padding:14px;border-radius:12px;background:rgba(254,44,85,0.06);border:1px solid rgba(254,44,85,0.15);">
+          <p style="font-size:12px;font-weight:600;color:#FE2C55;margin-bottom:8px;">✨ 图片风格分析</p>
+          <div id="dy-style-tags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <p id="dy-style-desc" style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.6;"></p>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="glass-card dy-card">
+        <div class="section-title" style="color:#fff;"><i class="fas fa-sliders" style="color:#25F4EE;"></i> 文案设置</div>
+
+        <!-- Niche Selection -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">🎯 内容赛道</p>
+          <div id="dy-niche-btns" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="dy-niche-btn active" onclick="selectDouyinNiche(this,'生活记录')">🌸 生活记录</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'美食探店')">🍜 美食探店</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'旅行vlog')">✈️ 旅行vlog</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'穿搭分享')">👗 穿搭分享</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'知识分享')">📚 知识分享</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'情感治愈')">💭 情感治愈</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'颜值变美')">💅 颜值变美</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'搞笑段子')">🤣 搞笑段子</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'热点评论')">🔥 热点评论</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'技能教学')">🎯 技能教学</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'萌宠日常')">🐱 萌宠日常</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'健身运动')">💪 健身运动</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'好物推荐')">🛒 好物推荐</button>
+            <button class="dy-niche-btn" onclick="selectDouyinNiche(this,'反差日常')">🔄 反差日常</button>
+          </div>
+        </div>
+
+        <!-- Prompt Input -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">📝 描述你的内容（可选）</p>
+          <textarea id="dy-prompt-input" placeholder="描述照片内容或你想表达的主题，例如：周末和朋友去了一家特别的咖啡馆，阳光很好，想发一条让人治愈的视频文案..." style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(254,44,85,0.2);background:rgba(255,255,255,0.03);color:#ddd;font-size:13px;line-height:1.6;resize:vertical;min-height:80px;font-family:inherit;"></textarea>
+        </div>
+
+        <!-- Style Preference -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">🎨 文案风格</p>
+          <div id="dy-style-btns" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="dy-style-tag active" onclick="toggleDouyinStyle(this,'治愈温柔')">治愈温柔 🌿</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'热血励志')">热血励志 💪</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'搞笑幽默')">搞笑幽默 😂</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'文艺清新')">文艺清新 🌸</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'悬念钩子')">悬念钩子 🎣</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'反差反转')">反差反转 🔄</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'人间清醒')">人间清醒 🧠</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'emo上头')">emo上头 😭</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'直击痛点')">直击痛点 💥</button>
+            <button class="dy-style-tag" onclick="toggleDouyinStyle(this,'挑衅共鸣')">挑衅共鸣 🔥</button>
+          </div>
+        </div>
+
+        <!-- Count Selector -->
+        <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
+          <p style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;">📊 生成数量</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button onclick="adjustDyCount(-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid rgba(254,44,85,0.3);background:transparent;color:#FE2C55;cursor:pointer;font-size:16px;">−</button>
+            <span id="dy-count-display" style="font-size:16px;font-weight:700;color:#fff;min-width:24px;text-align:center;">12</span>
+            <button onclick="adjustDyCount(1)" style="width:28px;height:28px;border-radius:8px;border:1px solid rgba(254,44,85,0.3);background:transparent;color:#FE2C55;cursor:pointer;font-size:16px;">+</button>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="dy-gen-btn" onclick="generateDouyinCopy()" class="dy-gen-btn">
+          <i class="fab fa-tiktok"></i> 生成抖音爆款文案
+        </button>
+      </div>
+    </div>
+
+    <!-- Generated Results -->
+    <div id="dy-results-section" style="display:none;">
+      <div class="glass-card dy-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div class="section-title" style="color:#fff;margin-bottom:0;"><i class="fas fa-list-ul" style="color:#FE2C55;"></i> 生成结果 <span id="dy-result-count" style="font-size:13px;color:#666;font-weight:400;"></span></div>
+          <div style="display:flex;gap:10px;">
+            <button onclick="copyAllDyCopy()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(254,44,85,0.3);background:transparent;color:#FE2C55;font-size:13px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(254,44,85,0.1)'" onmouseout="this.style.background='transparent'">
+              <i class="fas fa-copy"></i> 复制全部
+            </button>
+            <button onclick="generateDouyinCopy()" style="padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#FE2C55,#ff6b8a);border:none;color:#fff;font-size:13px;cursor:pointer;transition:all 0.2s;">
+              <i class="fas fa-redo"></i> 重新生成
+            </button>
+          </div>
+        </div>
+        <!-- Results Grid -->
+        <div id="dy-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Generation Section -->
+    <div id="dy-image-section" style="display:none;">
+      <div class="glass-card dy-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div class="section-title" style="color:#fff;margin-bottom:0;"><i class="fas fa-image" style="color:#25F4EE;"></i> 配套封面图生成</div>
+          <button id="dy-img-gen-btn" onclick="generateDouyinImage()" style="padding:8px 18px;border-radius:10px;background:linear-gradient(135deg,#25F4EE,#1da8c0);border:none;color:#111;font-size:13px;font-weight:600;cursor:pointer;">
+            <i class="fas fa-magic"></i> 生成封面
+          </button>
+        </div>
+        <div id="dy-image-prompt-area" style="margin-bottom:16px;">
+          <p style="font-size:12px;color:#888;margin-bottom:8px;">封面生成 Prompt（可编辑）</p>
+          <textarea id="dy-img-prompt" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(37,244,238,0.2);background:rgba(255,255,255,0.03);color:#ddd;font-size:12px;line-height:1.5;resize:vertical;min-height:60px;font-family:monospace;"></textarea>
+        </div>
+        <div id="dy-generated-images" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;"></div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end page-douyin -->
+
+<!-- ====== PAGE: 即刻短文 ====== -->
+<div class="page" id="page-jinjie">
+  <div class="page-header" style="background:rgba(10,10,10,0.95);border-bottom:1px solid rgba(255,107,53,0.2);">
+    <div>
+      <h1 style="color:#fff;display:flex;align-items:center;gap:10px;">
+        <span style="background:linear-gradient(135deg,#FF6B35,#FFD23F);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">即刻短文</span>
+        <span style="font-size:13px;font-weight:400;color:#888;-webkit-text-fill-color:#888;">JinJie Style</span>
+      </h1>
+      <p class="subtitle" style="color:#666;">短平快观点输出 · 思考碎片 · 一键生成10-15条即刻风格短文 📝</p>
+    </div>
+    <div class="page-header-right">
+      <div class="header-bell" style="color:#888;"><i class="fas fa-bell"></i><span class="dot"></span></div>
+      <div class="header-avatar" style="background:linear-gradient(135deg,#FF6B35,#FFD23F);"><i class="fas fa-bolt"></i></div>
+    </div>
+  </div>
+
+  <div style="padding:32px; display:flex; flex-direction:column; gap:24px; background:linear-gradient(180deg,#0a0a0a 0%,#111 100%); min-height:calc(100vh - 72px);">
+
+    <!-- Top Row: Upload + Settings -->
+    <div class="grid-2" style="gap:24px;">
+
+      <!-- Upload Zone (optional) -->
+      <div class="glass-card jj-card">
+        <div class="section-title" style="color:#fff;"><i class="fas fa-image" style="color:#FF6B35;"></i> 配图（可选）</div>
+        <div id="jj-dropzone"
+          style="border:2px dashed rgba(255,107,53,0.4);border-radius:16px;padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.3s;position:relative;"
+          onclick="document.getElementById('jj-file-input').click()"
+          ondragover="event.preventDefault();this.style.borderColor='#FF6B35';this.style.background='rgba(255,107,53,0.05)'"
+          ondragleave="this.style.borderColor='rgba(255,107,53,0.4)';this.style.background=''"
+          ondrop="handleJinjieDrop(event)">
+          <div id="jj-upload-hint">
+            <div style="font-size:36px;margin-bottom:10px;">📷</div>
+            <p style="color:#aaa;font-size:14px;margin-bottom:4px;">拖拽图片或点击上传（可选）</p>
+            <p style="color:#666;font-size:12px;">即刻短文可以不带图，纯文字也很酷</p>
+          </div>
+          <img id="jj-preview-img" style="display:none;max-width:100%;max-height:200px;border-radius:12px;object-fit:cover;" alt="预览" />
+        </div>
+        <input type="file" id="jj-file-input" accept="image/*" style="display:none" onchange="handleJinjieUpload(event)">
+      </div>
+
+      <!-- Settings -->
+      <div class="glass-card jj-card">
+        <div class="section-title" style="color:#fff;"><i class="fas fa-sliders-h" style="color:#FFD23F;"></i> 短文设置</div>
+
+        <!-- Category Selection -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">📂 内容分类</p>
+          <div id="jj-cat-btns" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="jj-cat-btn active" onclick="selectJinjieCat(this,'科技互联网')">🔭 科技互联网</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'职场观察')">💼 职场观察</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'读书随想')">📚 读书随想</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'生活思考')">🌿 生活思考</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'独立开发')">⌨️ 独立开发</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'设计观察')">🎨 设计观察</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'城市漫步')">🏙️ 城市漫步</button>
+            <button class="jj-cat-btn" onclick="selectJinjieCat(this,'极客日常')">⚡ 极客日常</button>
+          </div>
+        </div>
+
+        <!-- Prompt Input -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">✏️ 你的观点/想法（可选）</p>
+          <textarea id="jj-prompt-input" placeholder="写下你的观点、观察或想法，AI会围绕它生成多篇即刻风格短文&#10;例如：AI让很多人焦虑，但我觉得真正该焦虑的是「不用AI的人」" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,107,53,0.2);background:rgba(255,255,255,0.03);color:#ddd;font-size:13px;line-height:1.6;resize:vertical;min-height:80px;font-family:inherit;"></textarea>
+        </div>
+
+        <!-- Style Preference -->
+        <div style="margin-bottom:20px;">
+          <p style="font-size:12px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">🎯 表达风格</p>
+          <div id="jj-style-btns" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="jj-style-tag active" onclick="toggleJinjieStyle(this,'观点输出')">观点输出 💡</button>
+            <button class="jj-style-tag" onclick="toggleJinjieStyle(this,'冷静分析')">冷静分析 📊</button>
+            <button class="jj-style-tag" onclick="toggleJinjieStyle(this,'幽默吐槽')">幽默吐槽 😂</button>
+            <button class="jj-style-tag" onclick="toggleJinjieStyle(this,'深度思考')">深度思考 🧠</button>
+            <button class="jj-style-tag" onclick="toggleJinjieStyle(this,'反直觉')">反直觉 🔄</button>
+          </div>
+        </div>
+
+        <!-- Count Selector -->
+        <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
+          <p style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;">📊 生成数量</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button onclick="adjustJjCount(-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,107,53,0.3);background:transparent;color:#FF6B35;cursor:pointer;font-size:16px;">−</button>
+            <span id="jj-count-display" style="font-size:16px;font-weight:700;color:#fff;min-width:24px;text-align:center;">12</span>
+            <button onclick="adjustJjCount(1)" style="width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,107,53,0.3);background:transparent;color:#FF6B35;cursor:pointer;font-size:16px;">+</button>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="jj-gen-btn" onclick="generateJinjieCopy()" class="jj-gen-btn">
+          <i class="fas fa-bolt"></i> 生成即刻短文
+        </button>
+      </div>
+    </div>
+
+    <!-- Generated Results -->
+    <div id="jj-results-section" style="display:none;">
+      <div class="glass-card jj-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div class="section-title" style="color:#fff;margin-bottom:0;"><i class="fas fa-list-ul" style="color:#FF6B35;"></i> 生成结果 <span id="jj-result-count" style="font-size:13px;color:#666;font-weight:400;"></span></div>
+          <div style="display:flex;gap:10px;">
+            <button onclick="copyAllJjCopy()" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(255,107,53,0.3);background:transparent;color:#FF6B35;font-size:13px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,107,53,0.1)'" onmouseout="this.style.background='transparent'">
+              <i class="fas fa-copy"></i> 复制全部
+            </button>
+            <button onclick="generateJinjieCopy()" style="padding:8px 16px;border-radius:10px;background:linear-gradient(135deg,#FF6B35,#ff8c42);border:none;color:#fff;font-size:13px;cursor:pointer;transition:all 0.2s;">
+              <i class="fas fa-redo"></i> 重新生成
+            </button>
+          </div>
+        </div>
+        <div id="jj-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end page-jinjie -->
+
+</div><!-- end main-content -->
+
+<!-- ====== APPROVAL MODAL (Human-in-the-loop) ====== -->
+<div class="modal-overlay" id="approval-modal">
+  <div class="modal-box">
+    <div style="padding:28px 32px 20px; border-bottom:1px solid rgba(255,107,157,0.08); display:flex; justify-content:space-between; align-items:start;">
+      <div>
+        <h3 style="font-size:18px;font-weight:700;color:#1a1a2e;">📝 内容审批</h3>
+        <p style="font-size:13px;color:#9CA3AF;margin-top:4px;">Human-in-the-loop · 请审核后选择操作</p>
+      </div>
+      <button onclick="closeModal()" style="width:32px;height:32px;border-radius:10px;border:none;background:transparent;cursor:pointer;color:#9CA3AF;font-size:18px;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    <div style="padding:24px 32px; display:flex; flex-direction:column; gap:20px; max-height: 55vh; overflow-y:auto;">
+      <!-- Copy Preview -->
+      <div>
+        <p style="font-size:12px;font-weight:600;color:#9CA3AF;margin-bottom:8px;">📱 小红书文案预览</p>
+        <div id="modal-copy" style="padding:16px;border-radius:12px;background:#FFF0F5;border:1px solid rgba(255,107,157,0.15);font-size:14px;line-height:1.8;color:#374151;white-space:pre-wrap;"></div>
+      </div>
+      <!-- Image Preview -->
+      <div>
+        <p style="font-size:12px;font-weight:600;color:#9CA3AF;margin-bottom:8px;">🖼️ 配图预览</p>
+        <div id="modal-image" style="width:100%;height:180px;border-radius:12px;background:linear-gradient(135deg,#FFE0EB,#E0E7FF);display:flex;align-items:center;justify-content:center;font-size:48px;color:rgba(255,107,157,0.3);">🖼️</div>
+      </div>
+      <!-- Review Comment -->
+      <div>
+        <p style="font-size:12px;font-weight:600;color:#9CA3AF;margin-bottom:8px;">审核意见（选填）</p>
+        <textarea id="modal-comment" class="input-kitty" style="height:72px;" placeholder="输入修改意见..."></textarea>
+      </div>
+    </div>
+    <div style="padding:16px 32px 24px; display:flex; gap:12px; justify-content:flex-end;">
+      <button class="review-btn reject" style="width:auto;padding:10px 24px;" onclick="approvalAction('reject')"><i class="fas fa-times-circle"></i> 驳回</button>
+      <button class="review-btn modify" style="width:auto;padding:10px 24px;" onclick="approvalAction('modify')"><i class="fas fa-edit"></i> 修改后通过</button>
+      <button class="review-btn approve" style="width:auto;padding:10px 24px;" onclick="approvalAction('approve')"><i class="fas fa-check-circle"></i> 同意发布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const MOCK_TOPICS = {
+  '科技AI': [
+    { title: 'GPT-5发布在即：多模态能力全面解析', source: '即刻', heat: 98000, summary: 'OpenAI即将发布GPT-5，支持实时视频理解+代码自动生成，多模态能力大幅提升' },
+    { title: 'Claude 4推理能力超越GPT-4o', source: 'Twitter', heat: 95000, summary: 'Anthropic发布Claude 4，MMLU 92.3%，长文本处理能力突出' },
+    { title: 'AI Agent元年：从对话到自主执行', source: '知乎', heat: 92000, summary: '2025年AI Agent全面爆发，工作流编排成为核心竞争力' },
+  ],
+  '考研': [
+    { title: '2026考研AI相关专业扩招30%', source: '微博', heat: 88000, summary: '教育部发布新政策，AI方向研究生名额大幅增加，上岸机会来了！' },
+    { title: '考研英语AI辅助学习效率提升3倍', source: '小红书', heat: 72000, summary: '利用AI工具辅助考研英语学习，错题分析+个性化记忆，效率翻倍' },
+    { title: '跨考AI方向：非科班上岸经验', source: '知乎', heat: 68000, summary: '从文科跨考AI，详细学习路线+备考策略分享' },
+  ],
+  '职场': [
+    { title: 'AI时代职场生存：哪些岗位会消失', source: '即刻', heat: 95000, summary: 'AI对各行业岗位的影响分析，职场人如何应对和转型' },
+    { title: '大厂AI岗位薪资：应届50W起', source: '脉脉', heat: 82000, summary: '2025年AI岗位薪资调查，算法/工程/产品全线上涨' },
+    { title: 'AI产品经理成新风口', source: '知乎', heat: 70000, summary: '传统PM如何转型AI PM？需要哪些核心能力？' },
+  ],
+  '创业': [
+    { title: '一人公司AI化：Agent替代5个员工', source: '即刻', heat: 85000, summary: 'Solo Founder利用AI Agent完成市场/运营/客服，成本降低80%' },
+    { title: 'AI创业新范式：从模型到应用', source: '36kr', heat: 90000, summary: 'AI创业重心转向垂直应用，场景落地是关键' },
+    { title: 'AI SaaS定价：按Token还是按效果', source: '知乎', heat: 62000, summary: 'AI产品定价模式深度探讨' },
+  ],
+};
+
+// 小红书爆款文案模板
+const COPY_TEMPLATES = {
+  '科技AI': {
+    title: '🔥 GPT-5要来了！多模态能力炸裂',
+    body: `OpenAI悄悄放出了一个重磅消息——GPT-5要来了！！😱\n\n作为每天都在用AI的工具人，我第一时间整理了核心亮点👇\n\n🚀 核心升级：\n1️⃣ 实时视频理解——AI终于能"看"懂视频了\n2️⃣ 代码自动生成——程序员的噩梦还是福音？\n3️⃣ 跨模态推理——文字+图片+视频融合\n\n💡 实测感受：\n视频理解比GPT-4o强太多！直接扔视频就行 🎬\n\n⚠️ 隐忧：多模态越强，幻觉可能越严重...保持独立思考🧠\n\n#AI #GPT5 #OpenAI #科技圈 #AI工具`,
+    tags: '#AI #GPT5 #OpenAI #科技圈 #AI工具',
+    prompt: 'Stylish tech blog cover, gradient pink-white background, 3D isometric AI brain with glowing neural networks, minimal clean aesthetic, 8K quality, Xiaohongshu style'
+  },
+  '农业': {
+    title: '🌾 新农人搞钱实录！AI+农业太香了',
+    body: `姐妹们谁懂啊！回村搞智慧农业一年，收入翻了3倍！🚜\n\n💡 我怎么用AI种地的：\n1️⃣ AI病虫害识别——手机拍照3秒出诊断\n2️⃣ 智能灌溉——土壤湿度自动监测\n3️⃣ 产量预测——比老农看天准10倍\n\n📊 真实数据：\n化肥少用30%，产量提高25%！这才是新农人该有的样子💪\n\n✨ 最惊喜的是：电商+AI选品，猕猴桃卖到了全国！\n\n#农业 #新农人 #智慧农业 #乡村振兴 #搞钱`,
+    tags: '#农业 #新农人 #智慧农业 #乡村振兴 #搞钱',
+    prompt: 'Modern smart farm with drone and IoT sensors, golden wheat field, pink sunset, young farmer with tablet, warm pastoral tech aesthetic, 8K quality, Xiaohongshu style'
+  },
+  '生活': {
+    title: '✨ 独居3年，这些小习惯让我活成了想要的样子',
+    body: `独居第3年，终于活成了自己羡慕的样子 🏠\n\n分享几个让我生活质量暴增的小习惯：\n\n🌅 早起30分钟——冥想+拉伸，一整天状态都不一样\n📝 每日复盘——5分钟写3件感恩的事\n🧹 15分钟收纳法——睡前物归原位\n🍳 周末备餐——省下外卖钱+吃得更健康\n📖 睡前1小时远离手机——睡眠质量翻倍\n\n💡 最大的感悟：\n独居不是孤独，是和自己好好相处 ❤️\n\n#独居生活 #生活仪式感 #自律 #生活习惯 #生活记录`,
+    tags: '#独居生活 #生活仪式感 #自律 #生活习惯 #生活记录',
+    prompt: 'Cozy minimalist apartment interior, warm golden light, aesthetic bookshelf and plants, soft pink accents, lifestyle photography, Xiaohongshu aesthetic, 8K quality'
+  },
+  '美食探店': {
+    title: '🍜 藏在巷子里的宝藏面馆！排队2小时也值',
+    body: `家人们！！这家店我真的后悔没早点来😭\n\n📍 位置：[藏在老城区的小巷子里]\n💰 人均：38\n\n🔥 必点：\n1️⃣ 招牌牛肉面——汤底熬了8小时，一口封神\n2️⃣ 手工凉皮——Q弹到起飞\n3️⃣ 酸梅汤——自酿的，秒杀一切\n\n💡 Tips：\n周一到周五11点前到，不然至少排1小时！\n老板说了，配方20年没变过 ✨\n\n#美食探店 #宝藏餐厅 #吃货日记 #好吃不贵 #美食推荐`,
+    tags: '#美食探店 #宝藏餐厅 #吃货日记 #好吃不贵 #美食推荐',
+    prompt: 'Steaming bowl of handmade noodles in cozy restaurant, warm ambient lighting, food photography close-up, pink chopstick accents, Xiaohongshu food aesthetic, 8K quality'
+  },
+  '旅行攻略': {
+    title: '✈️ 大理3天2晚！人均2000玩出5万的质感',
+    body: `刚从大理回来！这份攻略必须分享给姐妹们 🏔️\n\n💰 费用明细：\n✈️ 机票：600（提前1个月订）\n🏠 住宿：450/晚（洱海边民宿！超美）\n🛵 租电动车：80/天\n🍜 吃喝：200/天\n\n📅 3天路线：\nDay1：古城闲逛+人民路吃吃吃\nDay2：环洱海骑行+双廊日落\nDay3：苍山徒步+清碧溪\n\n📸 最出片的地方：\n磻溪村S弯！喜洲古镇！龙龛码头日出！\n\n#大理旅行 #旅行攻略 #穷游 #洱海 #云南旅游`,
+    tags: '#大理旅行 #旅行攻略 #穷游 #洱海 #云南旅游',
+    prompt: 'Dali Erhai Lake sunset, Cangshan mountains, pink clouds reflection, bohemian travel aesthetic, Xiaohongshu travel photography, 8K quality'
+  },
+  '穿搭OOTD': {
+    title: '👗 155小个子显高10cm！这套穿搭绝了',
+    body: `小个子姐妹看过来！这套穿搭直接165既视感 😱\n\n👗 今日OOTD：\n上衣：V领针织开衫（拉长脖颈线条！）\n下装：高腰直筒裤（腰线提至肋骨！）\n鞋子：尖头低跟靴（视觉延伸脚面！）\n\n💡 小个子显高3大法则：\n1️⃣ 高腰！高腰！高腰！\n2️⃣ 同色系搭配，不要截断比例\n3️⃣ V领>圆领，露出锁骨=露出腿😂\n\n💰 全身不到300！\n\n#穿搭分享 #今日OOTD #小个子穿搭 #显瘦穿搭 #平价穿搭`,
+    tags: '#穿搭分享 #今日OOTD #小个子穿搭 #显瘦穿搭 #平价穿搭',
+    prompt: 'Fashion flat lay outfit on pink background, cute knit cardigan and high-waist pants, aesthetic arrangement, Xiaohongshu fashion photography, 8K quality'
+  },
+  '美妆护肤': {
+    title: '💄 油皮亲妈！这5款粉底液我用空瓶了',
+    body: `油皮姐妹！别再被干皮博主的推荐骗了 😤\n\n作为大油皮，这5款粉底液我真的用空瓶：\n\n🥇 MAC定制无瑕——控油天花板\n🥈 阿玛尼权利——持妆12小时不是梦\n🥉 DW——学生党性价比之王\n4️⃣ 兰蔻持妆——轻薄+遮瑕兼顾\n5️⃣ YSL皮气垫——补妆神器\n\n💡 油皮定妆秘诀：\n散粉→定妆喷雾→再散粉！三明治定妆法了解下✨\n\n#美妆 #粉底液推荐 #油皮粉底 #持妆 #美妆好物`,
+    tags: '#美妆 #粉底液推荐 #油皮粉底 #持妆 #美妆好物',
+    prompt: 'Elegant makeup flat lay on marble surface, foundation bottles and brushes, soft pink rose petals, beauty product photography, Xiaohongshu style, 8K quality'
+  },
+  '健身减脂': {
+    title: '💪 从120到95斤！3个月不反弹的方法',
+    body: `先说结论：没有捷径，但有方法 💪\n\n📊 我的数据：\n身高162 / 起始120斤 / 现在95斤 / 用时3个月\n\n🔥 我的方法：\n1️⃣ 饮食：16:8轻断食+高蛋白（不是节食！）\n2️⃣ 运动：每周4次力量+2次有氧\n3️⃣ 睡眠：23点前睡（这个最被低估）\n\n❌ 我踩过的坑：\n· 只做有氧→皮肤松了\n· 不吃碳水→大姨妈出走\n· 代餐代替正餐→反弹20斤\n\n💡 最重要的：\n减脂不是惩罚自己，是给身体更好的生活 ❤️\n\n#减脂 #健身 #减肥打卡 #减脂餐 #健康减肥`,
+    tags: '#减脂 #健身 #减肥打卡 #减脂餐 #健康减肥',
+    prompt: 'Fitness lifestyle photography, gym with natural light, athletic woman stretching, pink yoga mat, clean aesthetic, Xiaohongshu fitness style, 8K quality'
+  },
+  '家居装修': {
+    title: '🏠 30㎡小户型！装出了60㎡的感觉',
+    body: `30㎡住出60㎡的幸福感！全靠这些设计 🏡\n\n💡 小户型显大5招：\n1️⃣ 敞开式厨房+岛台——空间感翻倍\n2️⃣ 嵌入式收纳——墙体变柜子\n3️⃣ 镜面+玻璃隔断——视觉延伸\n4️⃣ 同色系家具——不割裂空间\n5️⃣ 隐形门设计——墙门一体\n\n🎨 配色：\n大白墙+原木+暖灰，越简单越显大！\n\n💰 总花费：8w（含家电）\n\n#小户型装修 #家居好物 #装修灵感 #极简风 #收纳`,
+    tags: '#小户型装修 #家居好物 #装修灵感 #极简风 #收纳',
+    prompt: 'Modern minimalist small apartment interior, white and wood tones, smart storage solutions, warm ambient light, interior design photography, Xiaohongshu home aesthetic, 8K quality'
+  },
+  '育儿早教': {
+    title: '👶 2岁宝宝在家早教！0成本启蒙清单',
+    body: `姐妹们！早教真的不用花万把块去机构 🎓\n\n📝 0-3岁在家早教清单：\n\n🔵 0-1岁：\n· 黑白卡追视 → 视觉发育\n· 抚触按摩 → 感统训练\n· 儿歌互动 → 语言启蒙\n\n🟡 1-2岁：\n· 积木分类 → 逻辑思维\n· 涂鸦墙 → 创造力\n· 绘本共读 → 每天至少20分钟\n\n🟢 2-3岁：\n· 角色扮演 → 社交能力\n· 数感游戏 → 数学启蒙\n· 自然探索 → 科学好奇心\n\n💡 最好的早教：高质量陪伴 ❤️\n\n#早教 #育儿 #在家早教 #启蒙 #科学育儿`,
+    tags: '#早教 #育儿 #在家早教 #启蒙 #科学育儿',
+    prompt: 'Warm nursery room, parent and toddler reading together, soft pastel colors, wooden educational toys, gentle natural light, Xiaohongshu parenting aesthetic, 8K quality'
+  },
+  '情感心理': {
+    title: '💔 分手第30天，我终于想通了一些事',
+    body: `分手一个月了，把这段经历写下来，希望能帮到同样在低谷的姐妹 🕊️\n\n📝 我的心路历程：\n第1周：崩溃→删除一切→疯狂找人说话\n第2周：反复→偷偷看TA动态→删了加加了删\n第3周：麻木→好像没那么痛了→偶尔还会哭\n第4周：释然→终于能把祝福说出口\n\n💡 我想通的事：\n1️⃣ 分手不代表你不够好\n2️⃣ 沉默的离开比争吵更伤人\n3️⃣ 你不需要为别人的选择负责\n4️⃣ 先好好爱自己，再爱别人\n\n❤️ 给你的话：\n允许自己难过，但别忘了往前走\n\n#情感 #分手 #治愈 #爱自己 #心理`,
+    tags: '#情感 #分手 #治愈 #爱自己 #心理',
+    prompt: 'Soft moody self-care scene, warm lamp light, journal and tea cup, cozy blanket, healing aesthetic, Xiaohongshu emotional style, 8K quality'
+  },
+  '读书笔记': {
+    title: '📚 今年读的20本书，这5本改变了我的思维',
+    body: `2025年读了20本书，这5本让我脑洞大开 🧠\n\n📖 Top 5：\n\n1️⃣《思考快与慢》——理解自己的决策偏见\n2️⃣《纳瓦尔宝典》——财富=专长×杠杆\n3️⃣《被讨厌的勇气》——讨好型人格必读\n4️⃣《系统之美》——看透事物的底层逻辑\n5️⃣《人类简史》——重新理解人类文明\n\n💡 读书方法：\n· 不是每本都要读完\n· 读完写3句感悟>记100条笔记\n· 用AI做读书摘要→效率提升5倍\n\n#读书 #书单推荐 #读书笔记 #自我提升 #好书推荐`,
+    tags: '#读书 #书单推荐 #读书笔记 #自我提升 #好书推荐',
+    prompt: 'Aesthetic book stack on white desk, coffee cup and reading glasses, warm natural light, knowledge sharing aesthetic, Xiaohongshu style, 8K quality'
+  },
+  '摄影': {
+    title: '📷 手机也能拍大片！5个构图技巧速成',
+    body: `姐妹们！不需要相机，手机就能拍出杂志感 📱\n\n🔥 5个万能构图：\n1️⃣ 三分法——主体放交叉点\n2️⃣ 引导线——路/河/栏杆把视线带过去\n3️⃣ 框架构图——门窗/树叶做天然画框\n4️⃣ 留白——大面积天空/墙面，高级感拉满\n5️⃣ 仰拍——低角度=大长腿+气势\n\n💡 后期3步走：\n调色→加滤镜→锐化，1分钟出片！\n\n#摄影技巧 #手机摄影 #构图 #拍照教程 #摄影`,
+    tags: '#摄影技巧 #手机摄影 #构图 #拍照教程 #摄影',
+    prompt: 'Photography flat lay with vintage camera, polaroid photos, warm tones, aesthetic composition, Xiaohongshu photography style, 8K quality'
+  },
+  '宠物': {
+    title: '🐱 养猫5年，这些东西我后悔买晚了',
+    body: `铲屎官们！这些好物真的后悔没早点买 😻\n\n🛒 值得买Top5：\n1️⃣ 自动猫砂盆——解放双手，世界和平\n2️⃣ 饮水机——猫主子终于爱喝水了\n3️⃣ 猫爬架——沙发终于安全了\n4️⃣ 冻干零食——比猫条健康100倍\n5️⃣ 粘毛滚筒——养猫人出门必备😂\n\n❌ 别买：\n· 猫窝（猫从不睡）\n· 猖笼（智商税）\n· 昂贵猫衣服（猫会抑郁）\n\n#猫咪 #养猫 #宠物好物 #铲屎官 #宠物`,
+    tags: '#猫咪 #养猫 #宠物好物 #铲屎官 #宠物',
+    prompt: 'Cute cat on pink blanket, soft window light, cozy home interior, pet photography aesthetic, Xiaohongshu pet style, 8K quality'
+  },
+  '手工DIY': {
+    title: '🎨 戒掉网购瘾后，我迷上了手工',
+    body: `自从开始做手工，再也没冲动消费了 🧶\n\n✨ 入坑项目推荐：\n1️⃣ 毛线编织——入门超简单，成品超治愈\n2️⃣ 超轻粘土——手残党也能出片\n3️⃣ 手账——记录生活+治愈焦虑\n4️⃣ 滴胶——星空纸镇太美了\n5️⃣ 刺绣——专注感拉满，比冥想还解压\n\n💡 省钱秘籍：\n拼多多材料包10-30元就能开始！\n\n#手工 #DIY #编织 #手账 #治愈`,
+    tags: '#手工 #DIY #编织 #手账 #治愈',
+    prompt: 'Craft workspace with yarn and knitting, pastel colors, handmade aesthetic, warm cozy lighting, Xiaohongshu DIY style, 8K quality'
+  },
+  '汽车': {
+    title: '🚗 女生第一辆车！15万内最值得买的3款',
+    body: `姐妹们！女生选车跟选男朋友一样——要靠谱+好看 🚗\n\n🥇 比亚迪海豚 10.28万起\n✅ 优点：颜值高/好停车/用车成本极低\n❌ 缺点：后备箱偏小\n\n🥈 欧拉好猫 12.98万起\n✅ 优点：复古颜值/智能辅助驾驶\n❌ 缺点：后排空间一般\n\n🥉 领克06 13.68万起\n✅ 优点：动力足/安全配置高\n❌ 缺点：油耗比电车高\n\n💡 选车建议：\n市区通勤→电车 / 偶尔远行→混动\n\n#女生买车 #汽车推荐 #第一辆车 #新能源 #选车`,
+    tags: '#女生买车 #汽车推荐 #第一辆车 #新能源 #选车',
+    prompt: 'Cute electric car in pastel color, urban street, modern city background, automotive photography, Xiaohongshu car aesthetic, 8K quality'
+  },
+  '金融理财': {
+    title: '💰 月薪5000也能存钱！我的4321法则',
+    body: `姐妹们！存钱不是省钱，是管钱 💪\n\n📊 4321法则：\n· 40% 必需开支（房租/吃饭/交通）\n· 30% 提升自己（学习/健身/社交）\n· 20% 强制储蓄（货币基金/定投）\n· 10% 自由花（想买啥买啥！）\n\n💡 我的实操：\n1️⃣ 发工资先存20%→看不到就不会花\n2️⃣ 记账3个月→知道钱去哪了\n3️⃣ 小额定投基金→复利的力量\n\n⚠️ 2025年避坑：\n· 不要碰P2P\n· 不懂的不投\n· 永远留6个月应急金\n\n#理财 #存钱 #理财干货 #月光族自救 #财商`,
+    tags: '#理财 #存钱 #理财干货 #月光族自救 #财商',
+    prompt: 'Minimalist finance concept, pink calculator and coins, clean white desk, modern money management aesthetic, Xiaohongshu finance style, 8K quality'
+  },
+  '中医养生': {
+    title: '🍵 25岁开始养生！这些习惯让我告别痛经',
+    body: `姐妹们！养生真的不是老了才做的事 🌿\n\n🔥 我的养生日常：\n1️⃣ 早起一杯温水→唤醒脾胃\n2️⃣ 红枣枸杞茶→补气血yyds\n3️⃣ 睡前泡脚20分钟→祛寒助眠\n4️⃣ 八段锦10分钟→比跑步养生\n5️⃣ 少吃生冷→脾胃会感谢你\n\n💡 痛经克星：\n艾灸关元穴+喝姜枣茶→连续3个月告别止痛药\n\n⚠️ 注意：\n体质不同方法不同，先了解自己是寒还是热 🔥\n\n#养生 #中医 #痛经 #女性健康 #养生日常`,
+    tags: '#养生 #中医 #痛经 #女性健康 #养生日常',
+    prompt: 'Chinese herbal tea with jujube and goji berries, warm traditional wellness setting, soft natural light, Xiaohongshu wellness aesthetic, 8K quality'
+  },
+  '电影推荐': {
+    title: '🎬 看完这10部电影，你对人生的理解会不同',
+    body: `整理了10部改变我人生观的电影 🎬\n\n🥇 看了想努力：\n1. 《当幸福来敲门》——绝境中永远有光\n2. 《肖申克的救赎》——希望是最美的东西\n\n🥈 看了想思考：\n3. 《楚门的世界》——你的人生是自己的吗？\n4. 《星际穿越》——爱与时空的终极浪漫\n\n🥉 看了想哭：\n5. 《寻梦环游记》——记住就是永远\n6. 《忠犬八公》——无条件的爱\n\n🏆 看了想成长：\n7-10. 《心灵奇旅》《白日梦想家》《少年派》《千与千寻》\n\n#电影推荐 #电影 #必看电影 #治愈电影 #周末片单`,
+    tags: '#电影推荐 #电影 #必看电影 #治愈电影 #周末片单',
+    prompt: 'Cinema aesthetic with warm golden light, film reel and popcorn, cozy movie night atmosphere, Xiaohongshu entertainment style, 8K quality'
+  },
+  '音乐': {
+    title: '🎵 这5个宝藏音乐人，为什么没人推',
+    body: `家人们！这些音乐人真的被严重低估了 🎧\n\n🔥 私藏歌单：\n1️⃣ 陈婧霏——慵懒到骨头酥\n2️⃣ 郭顶——中国版The Weeknd\n3️⃣ 许钧——声音一开口就哭\n4️⃣ 阿肆——笑着笑着就碎了\n5️⃣ 尧十三——听不懂的方言听得懂的痛\n\n💡 发现好音乐的渠道：\n· Spotify Discover Weekly\n· 网易云私人FM\n· 豆瓣音乐人小组\n\n#音乐推荐 #宝藏歌手 #歌单 #独立音乐 #好歌推荐`,
+    tags: '#音乐推荐 #宝藏歌手 #歌单 #独立音乐 #好歌推荐',
+    prompt: 'Aesthetic vinyl records and headphones, warm amber lighting, music lover room, Xiaohongshu music aesthetic, 8K quality'
+  },
+  '游戏电竞': {
+    title: '🎮 2025最值得入坑的5款手游！不氪也爽',
+    body: `不想氪金又想爽？这5款手游放心入 🎮\n\n🏆 不氪也爽Top5：\n1️⃣ 原神——剧情+画面+开放世界，0氪也能通关\n2️⃣ 崩铁——回合制太香了，日常5分钟\n3️⃣ 王者荣耀——社交必备，皮肤可以不买\n4️⃣ 光遇——治愈天花板，风景党狂喜\n5️⃣ 保卫萝卜4——等车/排队神器\n\n💡 省钱攻略：\n· 月卡>一次性充值\n· 新手池必抽\n· 别追全图鉴，快乐最重要\n\n#手游 #游戏推荐 #不氪金手游 #原神 #王者荣耀`,
+    tags: '#手游 #游戏推荐 #不氪金手游 #原神 #王者荣耀',
+    prompt: 'Gaming setup with colorful LED lights, mobile phone on stand, anime-style character posters, esports aesthetic, Xiaohongshu gaming style, 8K quality'
+  },
+  '数码测评': {
+    title: '📱 用了3个月iPhone16，说几句真话',
+    body: `从安卓换到iPhone16 Pro，用了3个月的真实感受 📱\n\n✅ 真香的：\n· 相机控制按钮——街拍太方便了\n· 4K120fps——拍vlog直接不用相机\n· 电池——终于能撑一整天了\n· 拍照——色彩真的比安卓自然\n\n❌ 吐槽的：\n· 信号——电梯/地铁还是不行\n· 充电——25W还在坚持什么？\n· 价格——256G要8999...\n\n💡 适合谁买：\n拍vlog/爱拍照/苹果生态用户\n如果不拍照→安卓旗舰更划算\n\n#数码测评 #iPhone16 #苹果 #手机推荐 #数码`,
+    tags: '#数码测评 #iPhone16 #苹果 #手机推荐 #数码',
+    prompt: 'Smartphone product photography on gradient background, clean minimal tech aesthetic, Xiaohongshu tech review style, 8K quality'
+  },
+  '学习方法': {
+    title: '🎯 从学渣到年级前十！这个方法太牛了',
+    body: `从班级倒数到年级前十，全靠这个方法 📚\n\n🔥 费曼学习法4步：\n1️⃣ 选择概念\n2️⃣ 教给小白（假装教8岁小孩）\n3️⃣ 找到卡壳的地方\n4️⃣ 回去重新学，直到能用大白话讲清楚\n\n💡 我的实操版：\n· 学完一个章节→合上书→默写思维导图\n· 卡住的地方=没真懂→回去重学\n· 睡前回忆3个核心概念→记忆巩固\n\n📊 效果：\n期末复习时间减半，成绩提升30%！\n\n#学习方法 #费曼学习法 #高效学习 #考试技巧 #学渣逆袭`,
+    tags: '#学习方法 #费曼学习法 #高效学习 #考试技巧 #学渣逆袭',
+    prompt: 'Study notes and mind map on desk, highlighters and textbooks, focused learning atmosphere, Xiaohongshu study aesthetic, 8K quality'
+  },
+  '婚礼备婚': {
+    title: '💒 10w办一场小而美的婚礼！我的备婚清单',
+    body: `备婚1年，10w办了场朋友都说"太好看了"的婚礼 🎀\n\n💰 费用明细：\n场地+布置：3w（户外草坪婚礼！）\n摄影摄像：1.5w（双机位）\n婚纱礼服：1w（租的也超美）\n花艺：8000（新娘手捧+现场花艺）\n其他：3.7w\n\n💡 省钱秘诀：\n1️⃣ 非周末办→场地费省一半\n2️⃣ 花艺用当季花→便宜又好看\n3️⃣ 请柬电子版→环保又省钱\n4️⃣ 婚纱租>买→真的只穿一次\n\n#备婚 #婚礼策划 #小预算婚礼 #备婚清单 #草坪婚礼`,
+    tags: '#备婚 #婚礼策划 #小预算婚礼 #备婚清单 #草坪婚礼',
+    prompt: 'Beautiful outdoor garden wedding, flower arch, pastel pink and white roses, romantic sunset, Xiaohongshu wedding aesthetic, 8K quality'
+  },
+  '减肥瘦身': {
+    title: '👗 不节食不运动！3个习惯让我悄悄瘦了8斤',
+    body: `不想运动又想瘦？这3个习惯真的有效 ✨\n\n1️⃣ 先吃菜→再吃肉→最后吃主食\n→ 饱腹感提前，自然少吃20%\n\n2️⃣ 每口嚼20下\n→ 大脑接收饱腹信号要20分钟\n\n3️⃣ 晚上8点后不进食\n→ 不是节食，是给消化系统放假\n\n💡 加分项：\n· 换小号餐具→视觉满足感up\n· 饭前喝水300ml→减少进食量\n· 保证7小时睡眠→瘦素分泌的关键\n\n❌ 别做：\n· 不吃早餐→中午反而暴食\n· 代餐代替正餐→营养不均\n\n#减肥 #瘦身 #不节食减肥 #减肥方法 #健康减肥`,
+    tags: '#减肥 #瘦身 #不节食减肥 #减肥方法 #健康减肥',
+    prompt: 'Healthy colorful meal prep bowls, fresh vegetables and protein, bright natural light, wellness lifestyle photography, Xiaohongshu health aesthetic, 8K quality'
+  },
+  '烘焙甜品': {
+    title: '🧁 新手零失败！5款免烤箱甜品',
+    body: `不会烤箱也能做甜品！这5款好吃到哭 😍\n\n🍰 免烤箱Top5：\n1️⃣ 芒果班戟——皮薄馅多，10分钟搞定\n2️⃣ 提拉米苏杯——颜值+口感双杀\n3️⃣ 芋泥雪媚娘——糯叽叽控必做\n4️⃣ 焦糖布丁——丝滑到犯规\n5️⃣ 酸奶水果捞——健康又好吃\n\n💡 新手必知：\n· 淡奶油要冷藏24小时才能打发\n· 糖可以减但不能省\n· 做不好就做成"创意版"😂\n\n#烘焙 #甜品 #免烤箱 #新手烘焙 #甜品教程`,
+    tags: '#烘焙 #甜品 #免烤箱 #新手烘焙 #甜品教程',
+    prompt: 'Beautiful dessert flat lay, mango crepe cake and pastries, pastel pink and cream tones, Xiaohongshu baking aesthetic, 8K quality'
+  },
+  '绿植园艺': {
+    title: '🌿 养死100盆后，我终于懂了这些植物的脾气',
+    body: `从"植物杀手"到"阳台花园"，这血泪经验必须分享 🪴\n\n🔥 新手友好：\n1️⃣ 绿萝——给水就能活\n2️⃣ 多肉——少浇水！少浇水！\n3️⃣ 虎皮兰——净化空气天花板\n4️⃣ 龟背竹——ins风拍照利器\n5️⃣ 仙人掌——出差1个月也没事\n\n💡 养死的原因90%是：\n· 浇水太多→烂根\n· 没有排水孔→闷根\n· 光照不对→徒长/黄叶\n\n✨ 口诀：\n见干见湿，宁干勿湿，通风第一！\n\n#绿植 #阳台花园 #植物养护 #养花 #园艺`,
+    tags: '#绿植 #阳台花园 #植物养护 #养花 #园艺',
+    prompt: 'Beautiful balcony garden with lush green plants, warm afternoon sunlight, botanical aesthetic, Xiaohongshu plant lover style, 8K quality'
+  },
+  '副业赚钱': {
+    title: '💸 上班族副业！月入5000的5个方向',
+    body: `朝九晚五工资不够花？这5个副业亲测有效 💰\n\n🔥 5个方向：\n1️⃣ 自媒体——小红书/抖音图文，0成本\n2️⃣ AI接单——设计/文案/翻译，时薪200+\n3️⃣ 知识付费——整理你的专业知识变现\n4️⃣ 电商——闲鱼/1688无货源\n5️⃣ 咨询——职场/留学/面试指导\n\n💡 我的经验：\n· 先做再优化→不要等到完美\n· 选你擅长的→兴趣才能坚持\n· 副业≠创业→小步快跑\n\n⚠️ 避坑：\n别花钱买课！B站免费教程够了\n\n#副业 #搞钱 #上班族副业 #被动收入 #副业推荐`,
+    tags: '#副业 #搞钱 #上班族副业 #被动收入 #副业推荐',
+    prompt: 'Side hustle concept, laptop with multiple income streams diagram, clean workspace, motivational aesthetic, Xiaohongshu finance style, 8K quality'
+  },
+  '考研': {
+    title: '🎓 考研党福音！AI辅助学习太香了',
+    body: `考研的宝子们！AI工具真的能把效率提升3倍 ✨\n\n📚 我是怎么用的：\n1️⃣ AI错题分析——精准定位薄弱点\n2️⃣ 个性化记忆——根据遗忘曲线优化\n3️⃣ 作文批改——比老师改得还细\n\n💡 最惊喜：\n政治热点AI自动整理！省了至少50小时 ⏰\n\n⚠️ AI是辅助不是替代！核心还是自己理解🧠\n\n#考研 #考研英语 #AI学习 #上岸 #考研干货`,
+    tags: '#考研 #考研英语 #AI学习 #上岸 #考研干货',
+    prompt: 'Cozy study desk, warm pink and cream tones, textbooks and laptop, soft natural lighting, inspirational atmosphere, 8K quality'
+  },
+  '职场': {
+    title: '💼 AI时代职场生存法则！3条铁律',
+    body: `AI会不会替代我？这个焦虑每个人都有 😰\n\n真相：替代你的不是AI，而是会用AI的人。\n\n💡 3条铁律：\n1️⃣ 学会AI工具提效→ChatGPT/Claude/Notion AI\n2️⃣ 培养不可替代能力→创造力/同理心/战略\n3️⃣ 转型AI相关岗位→AI PM/Prompt Engineer\n\n📊 会用AI的员工效率提升40%！这才是铁饭碗💪\n\n#职场 #AI #职场干货 #效率提升 #AI工具`,
+    tags: '#职场 #AI #职场干货 #效率提升 #AI工具',
+    prompt: 'Modern workspace, pink and white palette, professional with AI interface, clean minimal style, 8K quality'
+  },
+  '创业': {
+    title: '🚀 一人公司AI化！5个Agent替代5个员工',
+    body: `我"雇"了5个AI Agent——不交社保😂\n\n💡 我的AI团队：\n🤖 Agent 1：自动抓热点（省1个编辑）\n🤖 Agent 2：生成文案（省1个文案）\n🤖 Agent 3：自动配图（省1个设计）\n🤖 Agent 4：审核内容（省1个审核）\n🤖 Agent 5：发布排版（省1个运营）\n\n📊 成本降80%，产出升3倍！\n\n#创业 #AI #一人公司 #AI Agent #副业`,
+    tags: '#创业 #AI #一人公司 #AI Agent #副业',
+    prompt: 'One-person company concept, entrepreneur with AI assistants, pink tech aesthetic, 3D isometric, 8K quality'
+  },
+  '中医': {
+    title: '🏥 看了3年中医，这些常识后悔没早知道',
+    body: `姐妹们！中医不是慢，是你没找对方法 🌿\n\n💡 中医常识：\n1️⃣ 舌苔厚=湿气重→少吃甜食冷饮\n2️⃣ 手脚凉=阳虚→艾灸+运动\n3️⃣ 失眠多梦=心火旺→莲子心泡水\n4️⃣ 面色黄=脾虚→山药小米粥\n5️⃣ 经期痛=宫寒→红糖姜茶+暖宫\n\n⚠️ 重要：\n中医讲究辨证，别乱套方子！先看诊再调理\n\n#中医 #养生 #中医调理 #体质 #养生常识`,
+    tags: '#中医 #养生 #中医调理 #体质 #养生常识',
+    prompt: 'Traditional Chinese medicine herbs and tea, warm wooden setting, apothecary jars, Xiaohongshu wellness aesthetic, 8K quality'
+  },
+  '护肤成分': {
+    title: '🧪 护肤成分党！这些成分搭配1+1>2',
+    body: `成分党姐妹集合！这些搭配让你事半功倍 🧪\n\n✅ 黄金搭配：\n1️⃣ VC+VE+阿魏酸→抗氧化天花板\n2️⃣ 烟酰胺+锌→控油+美白\n3️⃣ A醇+神经酰胺→抗老不翻车\n4️⃣ 玻尿酸+角鲨烷→保湿锁水\n\n❌ 致命搭配：\n1️⃣ A醇+VC→烂脸警告！\n2️⃣ 烟酰胺+酸类→不耐受\n3️⃣ A醇+果酸→过度剥脱\n\n💡 新手建议：\n从低浓度开始→建立耐受→循序渐进\n\n#护肤 #成分党 #护肤成分 #美白 #抗老`,
+    tags: '#护肤 #成分党 #护肤成分 #美白 #抗老',
+    prompt: 'Skincare bottles and serums on marble, soft pink lighting, beauty laboratory aesthetic, Xiaohongshu skincare style, 8K quality'
+  },
+  '人际关系': {
+    title: '🤝 我花了5年才学会：不是所有人都值得深交',
+    body: `25岁后的人际关系减法，送给讨好型人格的你 🤝\n\n💡 5个人际真相：\n1️⃣ 不必和所有人做朋友→3个知心足矣\n2️⃣ 学会拒绝→"不好意思"是最大的陷阱\n3️⃣ 远离消耗你的人→情绪价值很重要\n4️⃣ 保持边界感→太近必失\n5️⃣ 优秀的人吸引优秀的人→先提升自己\n\n❝ 你的圈子，决定了你的上限 ❞\n\n#人际关系 #社交 #情商 #自我成长 #心理学`,
+    tags: '#人际关系 #社交 #情商 #自我成长 #心理学',
+    prompt: 'Two friends having coffee in aesthetic cafe, warm golden light, genuine connection, Xiaohongshu lifestyle photography, 8K quality'
+  },
+  '法律常识': {
+    title: '⚖️ 这些法律常识，关键时刻能保命',
+    body: `不学法律也要知道这些！关键时刻真的能保命 ⚖️\n\n🔥 必知法律常识：\n1️⃣ 劳动合同——试用期也要交社保！\n2️⃣ 租房——押金条一定要留！\n3️⃣ 网购——7天无理由退货是法律权利\n4️⃣ 被辞退——N+1是底线不是施舍\n5️⃣ 借钱——一定要打借条！微信记录≠证据\n\n💡 冷知识：\n· 老板说"自愿加班"→违法！\n· 试用期超3个月→违法！\n· 试用期工资低于80%→违法！\n\n#法律常识 #维权 #劳动法 #法律 #法律知识`,
+    tags: '#法律常识 #维权 #劳动法 #法律 #法律知识',
+    prompt: 'Legal concept with gavel and law books, clean professional aesthetic, warm tones, Xiaohongshu knowledge style, 8K quality'
+  },
+  '独立开发者': {
+    title: '⌨️ 独立开发者月入2万！我的变现路径',
+    body: `从0到月入2万，独立开发这条路真的可以走 ⌨️\n\n💡 我的产品线：\n1️⃣ Chrome插件→月入3000（订阅制）\n2️⃣ 小程序→月入8000（广告+付费）\n3️⃣ API服务→月入5000（开发者付费）\n4️⃣ 技术写作→月入4000（付费专栏）\n\n🔥 变现关键：\n· 先找痛点再写代码\n· MVP先上线→用户反馈→迭代\n· 一个产品不够→矩阵打法\n\n⚠️ 真话：\n前6个月可能0收入，扛不住别来😂\n\n#独立开发者 #程序员副业 #变现 #创业 #技术`,
+    tags: '#独立开发者 #程序员副业 #变现 #创业 #技术',
+    prompt: 'Developer desk setup with dual monitors, code on screen, ambient LED lighting, indie hacker aesthetic, Xiaohongshu tech style, 8K quality'
+  },
+  '英语学习': {
+    title: '🗣️ 从哑巴英语到口语自由！3个月速成法',
+    body: `四级考了3次，现在和外教无障碍聊天 💬\n\n🔥 3个月口语突破法：\n\nMonth 1：影子跟读\n· 找1个你喜欢的YouTuber\n· 每天跟读15分钟→模仿语调\n\nMonth 2：输出倒逼\n· 每天用英语录1条语音日记\n· 不怕犯错→先开口再纠音\n\nMonth 3：实战演练\n· Cambly找外教聊天→30元/次\n· 加入英语Discord群→免费练\n\n💡 最重要：\n不要追求完美！Native speaker也会语法错误\n\n#英语学习 #英语口语 #学英语 #口语 #英语`,
+    tags: '#英语学习 #英语口语 #学英语 #口语 #英语',
+    prompt: 'Language learning desk with English books and headphones, bright and motivating atmosphere, Xiaohongshu study aesthetic, 8K quality'
+  },
+};
+
+let currentCategory = '科技AI';
+let currentTopics = [];
+let allContents = [
+  { id: 1, title: '🔥 GPT-5发布在即：多模态能力再升级', body: '', status: 'approved', platform: '小红书', niche: '科技AI', created_at: '2025-06-12' },
+  { id: 2, title: '🎓 考研英语AI辅助学习效率提升3倍', body: '', status: 'pending', platform: '小红书', niche: '考研', created_at: '2025-06-12' },
+  { id: 3, title: '💼 AI时代职场生存指南', body: '', status: 'pending', platform: '即刻', niche: '职场', created_at: '2025-06-11' },
+  { id: 4, title: '🚀 一人公司AI化：Agent替代5个员工', body: '', status: 'approved', platform: '小红书', niche: '创业', created_at: '2025-06-11' },
+  { id: 5, title: '✨ Claude 4发布：推理能力超越GPT-4o', body: '', status: 'modified', platform: '即刻', niche: '科技AI', created_at: '2025-06-10' },
+];
+let workflowRunning = false;
+let currentNiche = '科技AI';
+
+// ==================== NAVIGATION ====================
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  if (page === 'review') loadReviewItems();
+  if (page === 'dashboard') initDashboard();
+  if (page === 'generate') loadGenerateResults();
+  if (page === 'workflow') setTimeout(drawConnections, 100);
+  if (page === 'douyin') initDouyinPage();
+  if (page === 'jinjie') initJinjiePage();
+}
+
+// ==================== WORKFLOW CANVAS ====================
+function drawConnections() {
+  const svg = document.getElementById('wf-svg');
+  const canvas = document.getElementById('workflow-canvas');
+  if (!canvas) return;
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight;
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+
+  // Precise node connection points
+  // Node 1 (left-top): right edge center
+  const n1 = { x: 40 + 240, y: 80 + 80 };
+  // Node 2 (right-top): left edge center
+  const n2 = { x: 480, y: 80 + 80 };
+  // Node 3 (left-bottom): right edge center
+  const n3 = { x: 40 + 240, y: 340 + 80 };
+  // Node 4 (right-bottom): left edge center
+  const n4 = { x: 480, y: 340 + 80 };
+
+  // Animated dash offset
+  const ts = Date.now() / 1000;
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="rgba(255,107,157,0.6)" />
+      </marker>
+      <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="rgba(96,165,250,0.6)" />
+        <stop offset="100%" stop-color="rgba(255,107,157,0.6)" />
+      </linearGradient>
+    </defs>
+    <!-- 1→2: horizontal -->
+    <path d="M${n1.x},${n1.y} L${n2.x},${n2.y}" stroke="url(#lineGrad)" stroke-width="2.5" fill="none" stroke-dasharray="8,5" marker-end="url(#arrow)" opacity="0.7" />
+    <text x="${(n1.x+n2.x)/2}" y="${n1.y-12}" text-anchor="middle" font-size="10" fill="#9CA3AF" font-family="inherit">热点传递 →</text>
+
+    <!-- 2→3: right-down-left -->
+    <path d="M${n2.x},${n2.y+50} C${n2.x+80},${n2.y+50} ${n2.x+80},${n3.y-80} ${n1.x+280},${n3.y-80} S${n3.x},${n3.y-50} ${n3.x},${n3.y}" stroke="rgba(255,107,157,0.35)" stroke-width="2" fill="none" stroke-dasharray="8,5" opacity="0.6" />
+    <text x="${n1.x+300}" y="${n3.y-90}" text-anchor="middle" font-size="10" fill="#9CA3AF" font-family="inherit">↓ 传递文案</text>
+
+    <!-- 3→4: horizontal -->
+    <path d="M${n3.x},${n3.y} L${n4.x},${n4.y}" stroke="url(#lineGrad)" stroke-width="2.5" fill="none" stroke-dasharray="8,5" marker-end="url(#arrow)" opacity="0.7" />
+    <text x="${(n3.x+n4.x)/2}" y="${n3.y-12}" text-anchor="middle" font-size="10" fill="#9CA3AF" font-family="inherit">→ 生成配图</text>
+
+    <!-- 4→end -->
+    <path d="M${n4.x+120},${n4.y} L${Math.min(n4.x+220, W-40)},${n4.y}" stroke="rgba(251,191,36,0.5)" stroke-width="2.5" fill="none" stroke-dasharray="8,5" marker-end="url(#arrow)" opacity="0.7" />
+    <text x="${n4.x+170}" y="${n4.y-12}" text-anchor="middle" font-size="10" fill="#F59E0B" font-family="inherit">→ 等待审批 ✋</text>
+  `;
+}
+
+function runWorkflow() {
+  if (workflowRunning) return;
+  workflowRunning = true;
+  const btn = document.getElementById('run-workflow-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> 运行中...';
+
+  const logs = document.getElementById('wf-logs');
+  logs.innerHTML = '';
+
+  function addLog(msg, color = '#A5F3FC') {
+    logs.innerHTML += `<div style="color:${color}">${msg}</div>`;
+    logs.scrollTop = logs.scrollHeight;
+  }
+
+  function setNodeStatus(nodeId, status) {
+    const dot = document.getElementById('wf-dot-' + nodeId);
+    const label = document.getElementById('wf-label-' + nodeId);
+    const node = document.getElementById('wf-node-' + nodeId);
+    node.classList.remove('running', 'done', 'hitl-waiting');
+    if (status === 'running') {
+      dot.className = 'dot running';
+      label.textContent = '运行中...';
+      node.classList.add('running');
+    } else if (status === 'done') {
+      dot.className = 'dot done';
+      label.textContent = '已完成 ✓';
+      node.classList.add('done');
+    } else if (status === 'hitl') {
+      dot.className = 'dot running';
+      label.textContent = '等待审批 ✋';
+      node.classList.add('hitl-waiting');
+    } else {
+      dot.className = 'dot';
+      label.textContent = '等待运行';
+    }
+  }
+
+  // Reset
+  [1,2,3,4].forEach(id => setNodeStatus(id, 'waiting'));
+  addLog('🚀 工作流开始运行...', '#A5F3FC');
+  addLog(`📋 目标平台: 小红书 + 即刻 + 抖音`, '#A5F3FC');
+  addLog(`📋 内容赛道: ${currentNiche}`, '#A5F3FC');
+  addLog('', '#A5F3FC');
+
+  let step = 0;
+  const steps = [
+    {
+      nodeId: 1,
+      name: '节点1: 热点捕捉',
+      duration: 1500,
+      log: () => {
+        addLog('[节点1] 🌐 调用 Web Search Plugin...', '#A5F3FC');
+        addLog('[节点1] 📡 搜索关键词: "' + currentNiche + ' 热门"', '#A5F3FC');
+        addLog('[节点1] ✅ 抓取到 3 条热门新闻', '#10B981');
+        addLog('[节点1] → 输出传递至 节点2', '#A5F3FC');
+      }
+    },
+    {
+      nodeId: 2,
+      name: '节点2: 爆款文案生成',
+      duration: 2000,
+      log: () => {
+        addLog('', '#A5F3FC');
+        addLog('[节点2] 🤖 调用「小红书爆款文案 Expert Agent」...', '#A5F3FC');
+        addLog('[节点2] 📝 人设: 懂AI的资深博主，情绪价值拉满', '#A5F3FC');
+        addLog('[节点2] ✅ 文案生成完成！自动添加 Tag', '#10B981');
+        addLog('[节点2] → 输出传递至 节点3', '#A5F3FC');
+      }
+    },
+    {
+      nodeId: 3,
+      name: '节点3: 配图生成',
+      duration: 1800,
+      log: () => {
+        addLog('', '#A5F3FC');
+        addLog('[节点3] 🎨 文案摘要 → 生成 Prompt...', '#A5F3FC');
+        addLog('[节点3] 🖼️ 调用 Flux API 生成配图...', '#A5F3FC');
+        addLog('[节点3] ✅ 配图生成完成！', '#10B981');
+        addLog('[节点3] → 等待人工审核 (Human-in-the-loop)', '#FBBF24');
+      }
+    },
+    {
+      nodeId: 4,
+      name: 'Human-in-the-loop',
+      duration: 500,
+      log: () => {
+        addLog('', '#A5F3FC');
+        addLog('🔔 [审批流] 内容已生成，等待人工审核...', '#FBBF24');
+        addLog('🔔 [审批流] 请点击「审核」进行选择：同意 / 修改意见 / 驳回', '#FBBF24');
+      }
+    }
+  ];
+
+  // Animate SVG lines
+  const svgPaths = document.querySelectorAll('#wf-svg path');
+  svgPaths.forEach(p => p.classList.add('animated'));
+
+  function nextStep() {
+    if (step > 0) {
+      const prevNodeId = steps[step-1].nodeId;
+      const prevStatus = prevNodeId === 4 ? 'hitl' : 'done';
+      setNodeStatus(prevNodeId, prevStatus);
+    }
+    if (step >= steps.length) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-rotate-left"></i> 重新运行';
+      workflowRunning = false;
+      // Stop SVG line animation
+      document.querySelectorAll('#wf-svg path').forEach(p => p.classList.remove('animated'));
+      addLog('', '#10B981');
+      addLog('✅ 工作流执行完成！等待人工审核...', '#10B981');
+      // Show result panel
+      showWorkflowResult();
+      // Add to contents
+      const template = COPY_TEMPLATES[currentNiche] || COPY_TEMPLATES['科技AI'];
+      allContents.unshift({
+        id: Date.now(), title: template.title, body: template.body,
+        status: 'pending', platform: '小红书', niche: currentNiche,
+        created_at: new Date().toISOString().slice(0,10)
+      });
+      return;
+    }
+    const s = steps[step];
+    setNodeStatus(s.nodeId, 'running');
+    addLog(`⏳ [${s.name}] 开始执行...`, '#A5F3FC');
+    setTimeout(() => {
+      s.log();
+      step++;
+      nextStep();
+    }, s.duration);
+  }
+  nextStep();
+}
+
+function resetWorkflow() {
+  workflowRunning = false;
+  const btn = document.getElementById('run-workflow-btn');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-play"></i> 运行工作流';
+  [1,2,3,4].forEach(id => {
+    const dot = document.getElementById('wf-dot-' + id);
+    const label = document.getElementById('wf-label-' + id);
+    const node = document.getElementById('wf-node-' + id);
+    node.classList.remove('running', 'done', 'hitl-waiting');
+    dot.className = 'dot';
+    label.textContent = '等待运行';
+  });
+  document.getElementById('wf-result-panel').style.display = 'none';
+  // Stop SVG animation
+  document.querySelectorAll('#wf-svg path').forEach(p => p.classList.remove('animated'));
+  const logs = document.getElementById('wf-logs');
+  logs.innerHTML = '<div style="color:#6B7280;">// 工作流已重置，点击「运行工作流」开始...</div>';
+}
+
+function showWorkflowResult() {
+  const template = COPY_TEMPLATES[currentNiche] || COPY_TEMPLATES['科技AI'];
+  const panel = document.getElementById('wf-result-panel');
+  panel.style.display = 'block';
+  // Generate real image via Pollinations.ai
+  const imgPrompt = encodeURIComponent(template.prompt);
+  const imgSeed = Math.floor(Math.random() * 99999);
+  const imgUrl = `https://image.pollinations.ai/prompt/${imgPrompt}?width=512&height=512&seed=${imgSeed}&nologo=true`;
+  panel.innerHTML = `
+    <div class="glass-card" style="animation: slideUp 0.4s ease;">
+      <div class="section-title"><i class="fas fa-check-circle" style="color:#10B981"></i> 生成完成！请审核</div>
+      <div class="grid-2" style="gap:20px;">
+        <div>
+          <p style="font-size:12px;font-weight:600;color:#9CA3AF;margin-bottom:8px;">📱 小红书文案</p>
+          <div style="padding:16px;border-radius:12px;background:#FFF0F5;border:1px solid rgba(255,107,157,0.15);font-size:13px;line-height:1.8;color:#374151;white-space:pre-wrap;">${template.body}</div>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:600;color:#9CA3AF;margin-bottom:8px;">🖼️ AI 配图（实时生成）</p>
+          <div style="width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(135deg,#FFE0EB,#E0E7FF);">
+            <div id="wf-result-img-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;background:linear-gradient(135deg,#FFE0EB,#E0E7FF);">
+              <div style="text-align:center;">
+                <i class="fas fa-circle-notch fa-spin" style="color:var(--kitty-400);font-size:24px;"></i>
+                <p style="color:#9CA3AF;font-size:11px;margin-top:8px;">AI 生成配图中...</p>
+              </div>
+            </div>
+            <img src="${imgUrl}" alt="AI生成配图" style="width:100%;height:100%;object-fit:cover;display:block;"
+              onload="document.getElementById('wf-result-img-loading').style.display='none'"
+              onerror="document.getElementById('wf-result-img-loading').innerHTML='<p style=\\'color:#9CA3AF;font-size:12px;text-align:center;padding:20px;\\'>图片生成失败</p>'"
+            />
+          </div>
+          <div style="padding:10px;border-radius:8px;background:#F9FAFB;font-size:11px;color:#6B7280;font-family:monospace;line-height:1.6;word-break:break-all;margin-top:8px;">${template.prompt}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end;">
+        <button class="btn-kitty-outline btn-sm" onclick="switchPage('review')"><i class="fas fa-clipboard-check"></i> 去审核</button>
+        <button class="btn-kitty btn-sm" onclick="switchPage('generate')"><i class="fas fa-eye"></i> 查看完整内容</button>
+      </div>
+    </div>
+  `;
+}
+
+function showNodeDetail(nodeId) {
+  const details = {
+    1: { title: '节点1: 热点捕捉', desc: '接入 Web Search Plugin，每天自动抓取科技圈/考研圈的前3热门新闻。支持自定义关键词和筛选条件。' },
+    2: { title: '节点2: 爆款文案生成', desc: '传给「小红书爆款文案 Expert Agent」，把新闻改写成情绪价值拉满的文案，自动带上 Tag。支持小红书和即刻两个平台格式。' },
+    3: { title: '节点3: 配图生成', desc: '将文案摘要变成 Prompt，传给 Flux 或 DALL-E 3 节点自动生成一张配图。支持风格预设和比例选择。' },
+    4: { title: 'Human-in-the-loop', desc: '产品经理式迭代：设计审批流，在发出来之前，需要你点一下「同意」或「修改意见」。确保内容质量和合规性。' }
+  };
+  const d = details[nodeId];
+  alert(`${d.title}\n\n${d.desc}`);
+}
+
+// ==================== TOPICS PAGE ====================
+function selectCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('#topic-categories button').forEach(b => {
+    b.className = b.dataset.cat === cat ? 'btn-kitty btn-sm' : 'btn-ghost btn-sm';
+  });
+}
+
+function fetchTopics() {
+  const btn = document.getElementById('fetch-topics-btn');
+  const icon = document.getElementById('fetch-icon');
+  btn.disabled = true;
+  icon.classList.add('animate-spin');
+  addLogOnce('[节点1] 🌐 Web Search Plugin 调用中...');
+
+  setTimeout(() => {
+    currentTopics = MOCK_TOPICS[currentCategory] || MOCK_TOPICS['科技AI'];
+    renderTopics();
+    btn.disabled = false;
+    icon.classList.remove('animate-spin');
+  }, 1200);
+}
+
+function renderTopics() {
+  const container = document.getElementById('topics-list');
+  if (currentTopics.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:80px 0;color:#9CA3AF;"><p>暂无热点数据</p></div>`;
+    return;
+  }
+  container.innerHTML = currentTopics.map((t, i) => `
+    <div class="glass-card" style="animation:fadeIn 0.3s ease ${i*0.08}s both;">
+      <div style="display:flex;align-items:start;gap:16px;">
+        <div style="flex-shrink:0;text-align:center;min-width:60px;">
+          <div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:linear-gradient(135deg,#FEF2F2,#FFF7ED);">
+            <i class="fas fa-fire" style="font-size:11px;color:#F87171;"></i>
+            <span style="font-size:12px;font-weight:700;color:#EF4444;">${formatHeat(t.heat)}</span>
+          </div>
+          <p style="font-size:10px;color:#9CA3AF;margin-top:4px;">${t.source}</p>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <h3 style="font-size:14px;font-weight:600;color:#1a1a2e;">${t.title}</h3>
+          <p style="font-size:12px;color:#6B7280;margin-top:4px;line-height:1.5;">${t.summary}</p>
+        </div>
+        <button class="btn-kitty btn-sm" onclick="generateFromTopic(${i})">
+          <i class="fas fa-wand-magic-sparkles"></i> 生成文案
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function formatHeat(h) { return h >= 10000 ? (h/10000).toFixed(1) + '万' : h; }
+
+function generateFromTopic(idx) {
+  const topic = currentTopics[idx];
+  currentNiche = currentCategory;
+  switchPage('workflow');
+  setTimeout(() => runWorkflow(), 500);
+}
+
+// ==================== GENERATE PAGE ====================
+function loadGenerateResults() {
+  const container = document.getElementById('generate-results');
+  const template = COPY_TEMPLATES[currentNiche] || COPY_TEMPLATES['科技AI'];
+  const imgPrompt = encodeURIComponent(template.prompt);
+  const imgSeed = Math.floor(Math.random() * 99999);
+  const imgUrl = `https://image.pollinations.ai/prompt/${imgPrompt}?width=512&height=512&seed=${imgSeed}&nologo=true`;
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h2 style="font-size:18px;font-weight:700;color:#1a1a2e;">最新生成结果</h2>
+        <p style="font-size:13px;color:#9CA3AF;margin-top:4px;">节点2+3 输出 · ${currentNiche} 赛道</p>
+      </div>
+      <button class="btn-kitty" onclick="switchPage('workflow')"><i class="fas fa-play"></i> 重新生成</button>
+    </div>
+    <div class="grid-2" style="gap:24px;">
+      <!-- Copy -->
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+          <span class="platform-tag platform-xhs"><i class="fas fa-book"></i> 小红书</span>
+          <span class="badge badge-pending">待审核</span>
+        </div>
+        <div style="padding:16px;border-radius:12px;background:#FFF0F5;border:1px solid rgba(255,107,157,0.15);font-size:14px;line-height:1.8;color:#374151;white-space:pre-wrap;">${template.body}</div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
+          ${template.tags.split(' ').map(t => `<span class="badge" style="background:rgba(255,107,157,0.1);color:var(--kitty-400);border:1px solid rgba(255,107,157,0.15);">${t}</span>`).join('')}
+        </div>
+      </div>
+      <!-- Image -->
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+          <i class="fas fa-wand-magic-sparkles" style="color:var(--kitty-400);"></i>
+          <span style="font-size:14px;font-weight:600;color:#374151;">AI 配图 + Prompt</span>
+        </div>
+        <div style="width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(135deg,#FFE0EB,#E0E7FF,#FEF3C7);">
+          <div id="gen-img-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;background:linear-gradient(135deg,#FFE0EB,#E0E7FF,#FEF3C7);">
+            <div style="text-align:center;">
+              <i class="fas fa-circle-notch fa-spin" style="color:var(--kitty-400);font-size:24px;"></i>
+              <p style="color:#9CA3AF;font-size:11px;margin-top:8px;">AI 生成配图中...</p>
+            </div>
+          </div>
+          <img src="${imgUrl}" alt="AI配图" style="width:100%;height:100%;object-fit:cover;display:block;"
+            onload="document.getElementById('gen-img-loading').style.display='none'"
+            onerror="document.getElementById('gen-img-loading').innerHTML='<p style=\\'color:#9CA3AF;font-size:12px;text-align:center;padding:40px;\\'>图片生成失败</p>'"
+          />
+        </div>
+        <div style="padding:12px;border-radius:10px;background:#F9FAFB;font-size:11px;color:#6B7280;font-family:monospace;line-height:1.6;word-break:break-all;margin-top:12px;">${template.prompt}</div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <a href="${imgUrl}" download="ai-content-image.jpg" class="btn-kitty btn-sm" style="flex:1;justify-content:center;text-decoration:none;display:flex;align-items:center;"><i class="fas fa-download"></i> 下载配图</a>
+          <button class="btn-ghost btn-sm" style="flex:1;justify-content:center;" onclick="navigator.clipboard.writeText('${template.prompt.replace(/'/g, "\\'")}').then(()=>showToast('✅ Prompt已复制！'))"><i class="fas fa-copy"></i> 复制Prompt</button>
+        </div>
+      </div>
+    </div>
+    <!-- Quick Action -->
+    <div class="glass-card" style="padding:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-bolt" style="color:var(--kitty-400);"></i>
+          <span style="font-size:14px;font-weight:500;color:#374151;">下一步：提交审核</span>
+        </div>
+        <button class="btn-kitty" onclick="switchPage('review')"><i class="fas fa-clipboard-check"></i> 去审核 (Human-in-the-loop)</button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== REVIEW PAGE (Human-in-the-loop) ====================
+function switchReviewTab(tab) {
+  currentReviewTab = tab;
+  document.getElementById('review-tab-pending').className = tab === 'pending' ? 'btn-kitty btn-sm' : 'btn-ghost btn-sm';
+  document.getElementById('review-tab-all').className = tab === 'all' ? 'btn-kitty btn-sm' : 'btn-ghost btn-sm';
+  loadReviewItems();
+}
+
+let currentReviewTab = 'pending';
+
+function loadReviewItems() {
+  const container = document.getElementById('review-items');
+  let items = currentReviewTab === 'pending'
+    ? allContents.filter(c => c.status === 'pending')
+    : allContents;
+
+  if (items.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:80px 0;color:#9CA3AF;"><i class="fas fa-clipboard-check" style="font-size:48px;color:#E5E7EB;display:block;margin-bottom:12px;"></i><p>${currentReviewTab === 'pending' ? '暂无待审核内容 🎉' : '暂无记录'}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(item => {
+    const template = COPY_TEMPLATES[item.niche] || COPY_TEMPLATES['科技AI'];
+    return `
+    <div class="glass-card" id="review-item-${item.id}" style="animation:slideUp 0.3s ease;">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="platform-tag ${item.platform === '小红书' ? 'platform-xhs' : item.platform === '抖音' ? 'platform-douyin' : 'platform-jinjie'}"><i class="${item.platform === '小红书' ? 'fas fa-book' : item.platform === '抖音' ? 'fab fa-tiktok' : 'fas fa-bolt'}"></i> ${item.platform}</span>
+          <span class="badge badge-${item.status}">${statusLabel(item.status)}</span>
+          <span style="font-size:11px;color:#9CA3AF;">${item.niche}</span>
+        </div>
+        <span style="font-size:11px;color:#9CA3AF;">${item.created_at}</span>
+      </div>
+      <div style="padding:16px;border-radius:12px;background:rgba(255,255,255,0.5);border:1px solid rgba(255,107,157,0.08);font-size:14px;line-height:1.7;color:#4B5563;white-space:pre-wrap;margin-bottom:12px;">${template.body.slice(0, 200)}...</div>
+      <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;">
+        ${template.tags.split(' ').map(t => `<span class="badge" style="background:rgba(255,107,157,0.1);color:var(--kitty-400);border:1px solid rgba(255,107,157,0.15);font-size:10px;">${t}</span>`).join('')}
+      </div>
+      ${item.status === 'pending' ? `
+      <div style="display:flex;gap:12px;">
+        <button class="btn-kitty-outline btn-sm" onclick="openApprovalModal(${item.id})" style="color:#3B82F6;border-color:#3B82F6;"><i class="fas fa-search"></i> 详细审核</button>
+        <button class="review-btn approve" style="width:auto;padding:8px 20px;" onclick="reviewAction(${item.id},'approve')"><i class="fas fa-check-circle"></i> 同意</button>
+        <button class="review-btn modify" style="width:auto;padding:8px 20px;" onclick="reviewAction(${item.id},'modify')"><i class="fas fa-edit"></i> 修改</button>
+        <button class="review-btn reject" style="width:auto;padding:8px 20px;" onclick="reviewAction(${item.id},'reject')"><i class="fas fa-times-circle"></i> 驳回</button>
+      </div>
+      ` : `<div style="font-size:12px;color:#9CA3AF;">审核完成 · ${statusLabel(item.status)}</div>`}
+    </div>`;
+  }).join('');
+}
+
+function statusLabel(s) {
+  return s === 'pending' ? '待审核' : s === 'approved' ? '✅ 已通过' : s === 'modified' ? '✏️ 已修改' : '❌ 已驳回';
+}
+
+function openApprovalModal(id) {
+  const item = allContents.find(c => c.id === id);
+  const template = COPY_TEMPLATES[item.niche] || COPY_TEMPLATES['科技AI'];
+  document.getElementById('modal-copy').textContent = template.body;
+  // Generate real image for the modal
+  const imgPrompt = encodeURIComponent(template.prompt);
+  const imgSeed = Math.floor(Math.random() * 99999);
+  const imgUrl = `https://image.pollinations.ai/prompt/${imgPrompt}?width=400&height=400&seed=${imgSeed}&nologo=true`;
+  const modalImg = document.getElementById('modal-image');
+  modalImg.innerHTML = `<div style="text-align:center;"><i class="fas fa-circle-notch fa-spin" style="color:var(--kitty-400);font-size:20px;"></i><p style="color:#9CA3AF;font-size:11px;margin-top:6px;">AI生成中...</p></div>`;
+  const img = new Image();
+  img.onload = () => { modalImg.innerHTML = ''; modalImg.appendChild(img); };
+  img.onerror = () => { modalImg.innerHTML = '🖼️ 图片生成失败'; };
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:12px;';
+  img.src = imgUrl;
+  document.getElementById('approval-modal').classList.add('show');
+  document.getElementById('approval-modal').dataset.itemId = id;
+}
+
+function closeModal() {
+  document.getElementById('approval-modal').classList.remove('show');
+}
+
+function approvalAction(action) {
+  const modal = document.getElementById('approval-modal');
+  const id = parseInt(modal.dataset.itemId);
+  const comment = document.getElementById('modal-comment').value;
+  const item = allContents.find(c => c.id === id);
+  if (item) {
+    item.status = action === 'approve' ? 'approved' : action === 'modify' ? 'modified' : 'rejected';
+  }
+  closeModal();
+  loadReviewItems();
+  // Show toast
+  const msgs = { approve: '✅ 已同意发布！', modify: '✏️ 已标记需修改', reject: '❌ 已驳回' };
+  showToast(msgs[action]);
+}
+
+function reviewAction(id, action) {
+  const item = allContents.find(c => c.id === id);
+  if (item) {
+    item.status = action === 'approve' ? 'approved' : action === 'modify' ? 'modified' : 'rejected';
+  }
+  loadReviewItems();
+  const msgs = { approve: '✅ 已同意发布！', modify: '✏️ 已标记需修改', reject: '❌ 已驳回' };
+  showToast(msgs[action]);
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:32px;right:32px;z-index:300;padding:14px 24px;border-radius:14px;background:#1a1a2e;color:white;font-size:14px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.2);animation:slideUp 0.3s ease;';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ==================== DASHBOARD ====================
+function initDashboard() {
+  // Daily chart
+  const dailyData = [12,18,25,30,22,28,35,42,38,45,50,48];
+  const chartEl = document.getElementById('daily-chart');
+  const max = Math.max(...dailyData);
+  chartEl.innerHTML = `
+    <svg viewBox="0 0 600 200" style="width:100%;height:100%;">
+      ${dailyData.map((v, i) => {
+        const x = 50 + i * 46;
+        const h = (v / max) * 160;
+        return `<rect x="${x}" y="${190-h}" width="32" height="${h}" rx="4" fill="url(#barGrad)" opacity="${0.6 + (i/20)}" />`;
+      }).join('')}
+      <defs>
+        <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FF6B9D" />
+          <stop offset="100%" stop-color="#FF91B4" stop-opacity="0.6" />
+        </linearGradient>
+      </defs>
+    </svg>
+  `;
+  // Donut chart
+  const donutEl = document.getElementById('donut-chart');
+  const donutData = [
+    { label: '已通过', value: 45, color: '#10B981' },
+    { label: '已修改', value: 8, color: '#3B82F6' },
+    { label: '已驳回', value: 5, color: '#EF4444' },
+    { label: '待审核', value: 7, color: '#FBBF24' },
+  ];
+  const total = donutData.reduce((s, d) => s + d.value, 0);
+  let cumAngle = -90;
+  const cx = 80, cy = 80, r = 60;
+  let paths = '';
+  donutData.forEach(d => {
+    const angle = (d.value / total) * 360;
+    const rad1 = (cumAngle * Math.PI) / 180;
+    const rad2 = ((cumAngle + angle) * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(rad1), y1 = cy + r * Math.sin(rad1);
+    const x2 = cx + r * Math.cos(rad2), y2 = cy + r * Math.sin(rad2);
+    const x1i = cx + 35 * Math.cos(rad1), y1i = cy + 35 * Math.sin(rad1);
+    const x2i = cx + 35 * Math.cos(rad2), y2i = cy + 35 * Math.sin(rad2);
+    const largeArc = angle > 180 ? 1 : 0;
+    paths += `<path d="M${x1i},${y1i} A35,35 0 ${largeArc},1 ${x2i},${y2i} L${x2},${y2} A60,60 0 ${largeArc},0 ${x1},${y1} Z" fill="${d.color}" opacity="0.85" />`;
+    cumAngle += angle;
+  });
+  donutEl.innerHTML = `
+    <svg width="160" height="160" style="flex-shrink:0;">
+      ${paths}
+      <circle cx="${cx}" cy="${cy}" r="38" fill="white" />
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1a2e">${total}</text>
+      <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10" fill="#9CA3AF">总内容</text>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${donutData.map(d => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span style="width:10px;height:10px;border-radius:50%;background:${d.color};flex-shrink:0;"></span>${d.label} <strong style="margin-left:auto;color:#1a1a2e;">${d.value}</strong></div>`).join('')}
+    </div>
+  `;
+}
+
+// ==================== HELPERS ====================
+function togglePlatform(p) {
+  const btn = document.getElementById('plat-' + p);
+  if (btn.classList.contains('btn-kitty')) {
+    btn.className = 'btn-kitty-outline btn-sm';
+  } else {
+    btn.className = 'btn-kitty btn-sm';
+  }
+}
+
+function selectNiche(el) {
+  document.querySelectorAll('#page-workflow .btn-kitty, #page-workflow .btn-ghost').forEach(b => {
+    if (b.closest('.glass-card') && b.closest('.glass-card').contains(el) === false) return;
+  });
+  // Simpler: just toggle the clicked one
+  const parent = el.parentElement;
+  parent.querySelectorAll('button').forEach(b => b.className = 'btn-ghost btn-sm');
+  el.className = 'btn-kitty btn-sm';
+  currentNiche = el.textContent.replace(/[💻📚💼🚀]\s/, '');
+}
+
+function addLogOnce(msg) {
+  const logs = document.getElementById('wf-logs');
+  if (logs && !logs.innerHTML.includes(msg)) {
+    logs.innerHTML += `<div style="color:#A5F3FC;">${msg}</div>`;
+  }
+}
+
+// ==================== DOUYIN MODULE ====================
+
+// State
+let dyNiche = '生活记录';
+let dyStyles = ['治愈温柔'];
+let dyCount = 12;
+let dyUploadedImage = null;
+let dyGeneratedCopies = [];
+
+// Douyin-style copy templates by niche
+const DOUYIN_TEMPLATES = {
+  '生活记录': {
+    styleKeywords: ['生活感', '烟火气', '真实', '松弛感', '日常vlog'],
+    imageAnalysis: '生活感画面，温暖自然光线，烟火气息浓郁，适合生活类内容',
+    copies: [
+      '谁懂啊…{scene}的这一刻，真的会反复心动',
+      '我宣布这是我拍过最{adj}的瞬间！不接受反驳',
+      '{scene}的日常，别人眼里平平无奇，我却{feeling}到不行',
+      '救命！{scene}也太治愈了吧😭 反复看了100遍',
+      '建议所有人在{scene}的时候，都停下来感受一下',
+      '不是…{scene}也能这么出片？！我直接封神',
+      '家人们谁懂！{scene}的这种{feeling}感，真的上头',
+      '今天在{scene}发了一下午呆，这才是生活啊',
+      '笑死，{scene}也可以这么有氛围感？！',
+      '万万没想到，{scene}随手一拍就{adj}到离谱',
+      '狠狠拿捏住了松弛感！{scene}YYDS',
+      '这谁顶得住！{scene}也太{adj}了吧',
+      'DNA动了！{scene}让我想起了小时候',
+      '直接破防…{scene}真的太{feeling}了',
+      'emo了一晚上，直到看到{scene}，突然就释怀了',
+    ],
+    imagePromptBase: 'Cozy lifestyle photography, warm golden hour light, authentic candid moments, soft bokeh background, film grain texture, warm tones, TikTok aesthetic, 9:16 vertical format',
+  },
+  '美食探店': {
+    styleKeywords: ['食欲感', '烟火气', '探店', '好吃', '打卡'],
+    imageAnalysis: '美食画面，暖色调，食材质感清晰，勾人食欲',
+    copies: [
+      '谁懂啊！{place}这家{food}真的救命😭 好吃到哭',
+      '我宣布：{food}界的天花板就在{place}！直接封神',
+      '不是吧？{food}也能做成这样？！{place}你太离谱了',
+      '建议所有人都去{place}吃一次{food}！不好吃你来打我',
+      '{food}自由了！{place}这家店均价{price}，划算到离谱',
+      '救命啊！{place}的{food}一口下去我就跪了',
+      '笑死，排队{num}小时吃{food}，结果真的值！',
+      '万万没想到！{place}藏着这么神的{food}',
+      '家人们冲！{place}的{food}现在知道的人还不多',
+      '狠狠拿捏！{food}的正确打开方式，{place}亲测',
+      '{food}＋{place}＝这谁顶得住！DNA狠狠动了',
+      '真的会谢！{place}的{food}让我戒掉了外卖',
+      '绝绝子！{food}就得这么吃，{place}老板是懂行的',
+      '离开{place}前必吃的{food}，不吃等于白来！',
+      '上头了！{place}的{food}我连续吃了{num}天',
+    ],
+    imagePromptBase: 'Food photography, close-up texture shots, warm restaurant ambiance, appetizing presentation, steam and golden light, bokeh background, TikTok food aesthetic, 9:16 vertical format',
+  },
+  '旅行vlog': {
+    styleKeywords: ['远方', '自由', '探索', '治愈风景', '说走就走'],
+    imageAnalysis: '旅行风景照，宽阔视野，自由感强，适合旅行内容',
+    copies: [
+      '谁懂啊…{place}的落日，我愿称之为年度最佳',
+      '我宣布！{place}是我这辈子最{adj}的旅行',
+      '建议所有人这辈子一定要去一次{place}！真的会改变你',
+      '不是…{place}也能这么美？！我直接人傻了',
+      '救命！{place}的{scene}也太{adj}了吧😭',
+      '笑死，在{place}迷路2小时，反而发现了最美的地方',
+      '万万没想到！{place}的{scene}直接让我破防了',
+      '家人们！{place}这个{scene}99%的人不知道！',
+      '狠狠拿捏！{place}旅行攻略，{num}天{price}元搞定',
+      '{place}的{scene}，看一眼就上头了！真的会谢',
+      '离谱！{place}的{scene}比照片好看100倍',
+      'DNA动了！{place}让我重新定义了旅行',
+      'solo travel到{place}，真的狠狠治愈了我',
+      '这谁顶得住！{place}凌晨4点的{scene}，绝了',
+      '直接封神！{place}的{scene}，手机根本拍不出万分之一',
+    ],
+    imagePromptBase: 'Travel photography, expansive landscapes, golden hour magic, lens flare, authentic wanderlust moments, cinematic color grading, TikTok travel vlog aesthetic, 9:16 vertical format',
+  },
+  '穿搭分享': {
+    styleKeywords: ['ootd', '穿搭', '氛围感', '显高显瘦', '穿搭灵感'],
+    imageAnalysis: '穿搭照片，人物比例好，光线充足，适合时尚内容',
+    copies: [
+      '谁懂啊！155穿出165既视感，这套直接封神',
+      '我宣布！{season}最{adj}的穿搭公式被我找到了',
+      '不是吧？{price}元穿出大牌感？！我真的会谢',
+      '建议所有小个子试试这套！显高{num}cm不是梦',
+      '救命！这套穿搭出门被问了{num}次链接😭',
+      '笑死，{item}居然这么百搭？！后悔没早买',
+      '家人们谁懂！{color1}+{color2}＝直接高级感拉满',
+      '万万没想到！{item}的正确打开方式这么{adj}',
+      '狠狠拿捏住氛围感！{style}风穿搭YYDS',
+      '这谁顶得住！{season}的{style}穿搭也太出片了吧',
+      'DNA动了！这套穿搭直接让我重回{feeling}巅峰',
+      '真的绝了！{price}块穿出千块既视感，附链接',
+      '离开这套{item}我会死的！{season}穿搭天花板',
+      '直接破防…{style}风也太{adj}了吧！我全要',
+      '上头了！{style}风穿搭合集，每一套都想穿出门',
+    ],
+    imagePromptBase: 'Fashion photography, street style, clean background, natural daylight, stylish outfit, warm color palette, TikTok fashion aesthetic, 9:16 vertical format',
+  },
+  '知识分享': {
+    styleKeywords: ['干货', '实用', '学到了', '涨知识', '颠覆认知'],
+    imageAnalysis: '知识内容画面，信息量感强，适合教育/干货类内容',
+    copies: [
+      '谁懂啊！{topic}的真相居然是这样的！我直接人傻了',
+      '我宣布！关于{topic}，99%的人都搞错了',
+      '不是吧？！{topic}居然这么简单？！早知道早学',
+      '建议所有人看完这条！关于{topic}你必须知道的事',
+      '救命！{topic}的这个方法太牛了，效率直接{num}倍',
+      '笑死，学{topic}学了{time}，原来1小时就能搞定',
+      '万万没想到！{topic}的底层逻辑居然是这3点',
+      '家人们！{topic}干货整理，建议收藏反复看',
+      '狠狠拿捏！{topic}从入门到精通的最短路径',
+      '这谁顶得住！{topic}这个冷知识直接让我破防',
+      '真的会谢！{topic}原来这么简单，之前都在绕弯路',
+      '{topic}最被低估的{num}个方法，第{num}个绝了',
+      '学{topic}前 vs 学{topic}后，差距不是一般大',
+      '别再走弯路了！{topic}的正确打开方式在这里',
+      '一个视频讲透{topic}，比你看{num}本书都有用',
+    ],
+    imagePromptBase: 'Educational content visual, clean infographic style, knowledge sharing aesthetic, modern minimalist design, TikTok educational video thumbnail aesthetic, 9:16 vertical format',
+  },
+  '情感治愈': {
+    styleKeywords: ['共鸣', '治愈', '情绪', '温柔', '破防'],
+    imageAnalysis: '情感氛围照片，柔和光线，有情绪感，适合治愈类内容',
+    copies: [
+      '谁懂啊…{feeling}的感觉，突然就释怀了',
+      '我宣布！从今天起不再{neg_state}了，真的会谢',
+      '不是吧？原来{state}的时候，最该做的是这件事',
+      '建议所有{state}的人都看看这条…真的会治愈你',
+      '救命…看到这个突然就{feeling}了😭',
+      '笑死，{state}了这么久，原来答案一直很简单',
+      '万万没想到！{activity}一下比什么都管用',
+      '家人们！{state}不是你的错，先好好爱自己',
+      '狠狠拿捏住情绪！{feeling}到不行',
+      '这谁顶得住…{state}的时候最需要听到这句话',
+      'DNA动了…{feeling}的感觉原来叫释然',
+      '直接破防…{small_thing}才是最治愈的',
+      'emo到不行的时候，试试{activity}，真的会谢',
+      '真的…{state}就好好{state}，别硬撑了🤍',
+      '{feeling}的感觉分享给你，愿你也被温柔以待',
+    ],
+    imagePromptBase: 'Emotional healing photography, soft dreamy atmosphere, gentle natural light, warm cool tones balance, quiet contemplative mood, bokeh effects, TikTok emotional content aesthetic, 9:16 vertical format',
+  },
+  '颜值变美': {
+    styleKeywords: ['变美', '逆袭', '颜值', '化妆', '蜕变'],
+    imageAnalysis: '颜值/美妆类画面，人物妆造精致，适合变美内容',
+    copies: [
+      '谁懂啊！{beauty_method}真的绝了，变化大到亲妈认不出',
+      '我宣布！{beauty_method}就是普通人的医美替代',
+      '不是吧？！{beauty_method}{num}天变化这么大？',
+      '建议所有女生试试{beauty_method}！颜值直接next level',
+      '救命！{beauty_method}后我再也不想素颜出门了😭',
+      '笑死，{beauty_method}前vs后，简直是两个人',
+      '万万没想到！{beauty_method}这么简单就能变美',
+      '家人们冲！{beauty_method}是我今年最大的发现',
+      '狠狠拿捏住颜值！{beauty_method}的秘诀在这里',
+      '这谁顶得住！{beauty_method}{time}效果太炸裂了',
+      'DNA动了！{beauty_method}让我找回了自信',
+      '真的会谢！{beauty_method}是我变美路上的转折点',
+      '离谱！{beauty_method}{num}天，同事问我是不是do了',
+      '直接封神！{beauty_method}这种变美方式太绝了',
+      '上头了！{beauty_method}一旦开始就停不下来',
+    ],
+    imagePromptBase: 'Beauty transformation photography, soft glamour lighting, before and after concept, vanity mirror, rose gold tones, TikTok beauty aesthetic, 9:16 vertical format',
+  },
+  '搞笑段子': {
+    styleKeywords: ['搞笑', '段子', '沙雕', '笑死', '整活'],
+    imageAnalysis: '搞笑/趣味画面，有戏剧性或反差感，适合娱乐内容',
+    copies: [
+      '笑死我了哈哈哈哈{funny_thing}这是什么人间疾苦',
+      '我宣布这是今年最好笑的{funny_thing}！没有之一',
+      '不是吧哈哈哈{funny_thing}也太离谱了吧',
+      '救命啊{funny_thing}笑到我邻居来敲门了😭',
+      '谁懂啊{funny_thing}这个操作我服了哈哈哈',
+      '万万没想到{funny_thing}居然还能这样？！',
+      '家人们{funny_thing}这个反转我直接笑喷',
+      '狠狠被{funny_thing}拿捏住了，笑到肚子疼',
+      '这谁顶得住{funny_thing}哈哈哈哈我人没了',
+      'DNA动了{funny_thing}让我想起了我{embarrassing_thing}',
+      '真的会谢{funny_thing}治愈了我一整天的emo',
+      '离谱到家了{funny_thing}这也太{adj}了吧哈哈哈',
+      '直接破防{funny_thing}笑完之后突然心酸是怎么回事',
+      '{funny_thing}什么神仙操作啊我服了😂😂😂',
+      '上头了{funny_thing}循环看了{num}遍还觉得好笑',
+    ],
+    imagePromptBase: 'Comedy humor photography, dynamic funny expressions, bright colorful background, playful and energetic mood, TikTok comedy aesthetic, 9:16 vertical format',
+  },
+  '热点评论': {
+    styleKeywords: ['热点', '时事', '观点', '评论', '上热搜'],
+    imageAnalysis: '热点话题相关画面，适合时事评论内容',
+    copies: [
+      '谁懂啊{hot_topic}这个事情我真的有话说！',
+      '我宣布{hot_topic}的真相就是{truth}！不接受反驳',
+      '不是吧{hot_topic}居然还有人不知道？',
+      '建议所有人关于{hot_topic}都先冷静看完再评论',
+      '救命{hot_topic}这个发展真的太{adj}了',
+      '笑死，{hot_topic}的评论区比正片还精彩',
+      '万万没想到{hot_topic}居然反转了！',
+      '家人们{hot_topic}这个事情没那么简单',
+      '狠狠说一句：关于{hot_topic}，我的看法是',
+      '这谁顶得住{hot_topic}的热度也太离谱了',
+      '{hot_topic}我站这边的3个理由，不服来辩',
+      '真的会谢{hot_topic}让我看清了一些事',
+      '离谱！{hot_topic}居然有人这么想？',
+      '直接破防{hot_topic}这个细节99%的人忽略了',
+      '{hot_topic}的后续来了！结局你绝对猜不到',
+    ],
+    imagePromptBase: 'Trending news commentary style, dynamic typography overlay, bold colors, social media reaction aesthetic, TikTok hot topic style, 9:16 vertical format',
+  },
+  '技能教学': {
+    styleKeywords: ['教程', '教学', '零基础', '手把手', '速成'],
+    imageAnalysis: '教学演示画面，步骤清晰，适合教程类内容',
+    copies: [
+      '谁懂啊{skill}居然这么简单！{num}步搞定',
+      '我宣布！{skill}零基础也能学会的教程来了',
+      '不是吧？{skill}{time}就能学会？亲测有效',
+      '建议所有想学{skill}的人先看这条！能少走弯路',
+      '救命！{skill}这个方法太绝了，比{traditional_way}快{num}倍',
+      '笑死，学{skill}之前觉得好难，学完发现就这？',
+      '万万没想到！{skill}的诀窍居然是{tip}',
+      '家人们！{skill}手把手教程，{num}分钟包教包会',
+      '狠狠拿捏！{skill}从0到1的最短路径',
+      '这谁顶得住！{skill}原来这么简单，我之前在干嘛',
+      '{skill}速成法！{time}掌握核心{num}步',
+      '真的会谢！{skill}的正确姿势，之前都是错的',
+      '一个视频讲透{skill}，新手看完直接上手',
+      '{skill}入门到精通，你只需要这{num}步',
+      '别再问{skill}怎么学了！这个教程就够了',
+    ],
+    imagePromptBase: 'Tutorial and skill teaching visual, step-by-step demonstration, clean workspace, clear focus, educational aesthetic, TikTok tutorial thumbnail, 9:16 vertical format',
+  },
+  '萌宠日常': {
+    styleKeywords: ['萌宠', '猫猫', '狗狗', '治愈', '毛孩子'],
+    imageAnalysis: '宠物可爱画面，萌感十足，适合萌宠内容',
+    copies: [
+      '谁懂啊{pet}这个{cute_action}真的会反复心动😭',
+      '我宣布！{pet}是世界上最{adj}的生物没有之一',
+      '不是吧？{pet}居然{cute_action}？！我直接融化了',
+      '建议所有不开心的人看看{pet}，瞬间治愈',
+      '救命！{pet}{cute_action}也太{adj}了吧😭',
+      '笑死，{pet}这个{cute_action}什么鬼哈哈哈',
+      '万万没想到！{pet}居然会{cute_action}',
+      '家人们谁懂！{pet}的{cute_action}太上头了',
+      '狠狠被{pet}拿捏住了！{cute_action}YYDS',
+      '这谁顶得住！{pet}{cute_action}DNA狠狠动了',
+      '真的会谢！{pet}治愈了我整个{state}的夜晚',
+      '离谱！{pet}的{cute_action}比{adj}还{adj}',
+      '直接破防…{pet}{cute_action}的时候最{feeling}',
+      '{pet}的{cute_action}我看了{num}遍还是觉得不够',
+      '上头了！{pet}每天{cute_action}我真的离不开它了',
+    ],
+    imagePromptBase: 'Cute pet photography, adorable cat or dog, soft warm lighting, cozy home setting, pastel tones, TikTok pet content aesthetic, 9:16 vertical format',
+  },
+  '健身运动': {
+    styleKeywords: ['健身', '减脂', '增肌', '自律', '蜕变'],
+    imageAnalysis: '运动健身画面，有力量感和活力感，适合健身内容',
+    copies: [
+      '谁懂啊{exercise}{time}后的变化真的离谱',
+      '我宣布！{exercise}才是{body_goal}的最快捷径',
+      '不是吧？{exercise}{time}变化这么大？前后对比绝了',
+      '建议所有想{body_goal}的人试试{exercise}！真的有效',
+      '救命！{exercise}第{num}天，变化大到不敢认😭',
+      '笑死，以为{exercise}没用，结果啪啪打脸',
+      '万万没想到！{exercise}居然是{body_goal}的天花板',
+      '家人们冲！{exercise}{time}计划表来了',
+      '狠狠拿捏！{exercise}自律{num}天的结果',
+      '这谁顶得住！{exercise}前后的差距太炸裂了',
+      'DNA动了！{exercise}让我找回了{feeling}的感觉',
+      '真的会谢！{exercise}这个动作太高效了',
+      '离谱！{exercise}{num}天，{body_goal}直接达成',
+      '直接封神！{exercise}才是普通人的{body_goal}密码',
+      '上头了！{exercise}一旦坚持{num}天就停不下来',
+    ],
+    imagePromptBase: 'Fitness and workout photography, dynamic exercise pose, gym lighting, athletic aesthetic, motivational mood, TikTok fitness content style, 9:16 vertical format',
+  },
+  '好物推荐': {
+    styleKeywords: ['好物', '种草', '测评', '值得买', '推荐'],
+    imageAnalysis: '产品展示画面，质感清晰，适合种草推荐内容',
+    copies: [
+      '谁懂啊{product}真的后悔没早买！太好用了',
+      '我宣布{product}是{category}的天花板！不接受反驳',
+      '不是吧？{product}居然{price}就能拿下？！',
+      '建议所有人{occasion}前先入{product}！真香',
+      '救命！{product}也太好用了吧😭 直接锁死',
+      '笑死，以为{product}是智商税，结果真香了',
+      '万万没想到！{product}{num}个隐藏用法太绝了',
+      '家人们！{product}这个价买到就是赚到',
+      '狠狠拿捏！{product}使用{time}真实测评',
+      '这谁顶得住！{product}也太{adj}了吧必须安利',
+      'DNA动了！{product}完美解决{pain_point}',
+      '真的会谢！{product}是我买过最值的{category}',
+      '离谱！{product}和{competitor}对比，差距太大了',
+      '直接封神！{product}的{feature}真的太{adj}了',
+      '上头了！{product}回购了{num}次，不允许还有人不知道',
+    ],
+    imagePromptBase: 'Product recommendation flat lay, aesthetic product photography, clean background, warm tones, lifestyle product aesthetic, TikTok product review style, 9:16 vertical format',
+  },
+  '反差日常': {
+    styleKeywords: ['反差', '反转', '前后对比', '意想不到', '翻车'],
+    imageAnalysis: '有反差感或戏剧性对比的画面，适合反差内容',
+    copies: [
+      '谁懂啊{thing}的期望vs现实，差距大到离谱😂',
+      '我宣布这是今年最大的翻车现场！{thing}',
+      '不是吧？{thing}也能翻车？！我直接笑死',
+      '建议所有{thing}前先做好心理准备…',
+      '救命！{thing}前vs后，反差大到不敢认😭',
+      '笑死，{thing}以为很简单，结果直接翻车',
+      '万万没想到！{thing}的反转比电影还精彩',
+      '家人们{thing}这个反差我真的服了',
+      '狠狠被打脸！{thing}和我想的完全不一样',
+      '这谁顶得住！{thing}的理想vs现实也太真实了',
+      'DNA笑了！{thing}的反差感让我今天的精神状态很美丽',
+      '真的会谢！{thing}教会了我一个道理',
+      '离谱！{thing}前后对比太真实了，我不信只有我这样',
+      '直接破防…{thing}的期望有多高，现实就有多惨',
+      '{thing}的反转是什么人间疾苦哈哈哈',
+    ],
+    imagePromptBase: 'Before and after contrast photography, split screen concept, dramatic lighting difference, TikTok contrast aesthetic, 9:16 vertical format',
+  },
+};
+
+// Helper function to fill template variables
+function fillDouyinTemplate(template, niche) {
+  const fillMap = {
+    '{scene}': ['咖啡馆', '公园', '书店', '海边', '街角', '市集', '图书馆', '阳台', '民宿', '小路'],
+    '{feeling}': ['松弛', '治愈', '平静', '自由', '满足', '温暖', '安心', '释然', '上头', '破防'],
+    '{place}': ['北京', '上海', '成都', '杭州', '厦门', '大理', '丽江', '重庆', '西安', '长沙', '广州', '深圳'],
+    '{activity}': ['散步', '发呆', '喝咖啡', '看书', '听音乐', '拍照', '骑行', '爬山', '做手工', '撸猫'],
+    '{day}': ['一', '二', '三', '四', '五', '六', '日'],
+    '{food}': ['火锅', '砂锅', '炸鸡', '拉面', '寿司', '咖喱', '烧烤', '煎饼', '螺蛳粉', '糖水', '钵钵鸡', '酸菜鱼'],
+    '{price}': ['38', '52', '66', '88', '120', '15', '25', '48', '98', '198'],
+    '{num}': ['3', '5', '7', '9', '12', '15', '20', '30'],
+    '{height}': ['158', '160', '163', '165', '168'],
+    '{season}': ['秋天', '春天', '夏天', '冬天'],
+    '{style}': ['法式', '复古', 'ins风', '街头', '学院', '港风', '仙女', '极简', 'Y2K', '新中式'],
+    '{item}': ['外套', '裤子', '裙子', '毛衣', '衬衫', '夹克', '卫衣', '西装', '牛仔裤', '连衣裙'],
+    '{color1}': ['米白', '奶油', '卡其', '杏色', '浅灰', '燕麦'],
+    '{color2}': ['驼色', '棕色', '烟粉', '藏青', '深绿', '酒红'],
+    '{occasion}': ['面试', '约会', '聚会', '上班', '周末出游', '旅行'],
+    '{topic}': ['AI工具', '时间管理', '职场沟通', '写作技巧', '理财知识', 'Python', '英语学习', '摄影入门', '做饭', '减脂'],
+    '{time}': ['3天', '一周', '两周', '一个月', '半个月', '3个月'],
+    '{tool}': ['Notion', 'AI工具', 'ChatGPT', '番茄时钟', '思维导图', '飞书', 'Obsidian'],
+    '{state}': ['疲惫', '迷茫', '低落', '慢下来', '休息一下', '焦虑', '内耗', 'emo'],
+    '{message}': ['你没有问题', '慢慢来也没关系', '不必那么用力', '你做得已经够好了', '你已经很棒了'],
+    '{challenge}': ['失败', '被拒绝', '孤独', '压力', '不确定性', '不被理解'],
+    '{positive}': ['开心', '积极', '努力', '上进', '阳光'],
+    '{relax}': ['躺平', '发呆', '什么都不做', '放空', '睡一觉'],
+    '{thing}': ['他人眼光', '未来焦虑', '过去的遗憾', '不确定性', '内耗', '比较'],
+    '{big_thing}': ['成功', '名利', '成就', '认可', '别人的评价'],
+    '{small_thing}': ['一杯热茶', '一个拥抱', '阳光照进来', '窗外的风', '猫咪蹭你', '好天气'],
+    '{scent}': ['咖啡香', '青草味', '烤面包的香味', '雨后的泥土', '桂花香'],
+    '{lesson}': ['学会独处', '放下执念', '活在当下', '感受平凡的美好', '爱自己'],
+    '{adj}': ['绝', '炸裂', '封神', '上头', '离谱', '好笑', 'yyds', '治愈', '炸', '神'],
+    '{truth}': ['努力比选择重要', '稳定最奢侈', '大部分人不需要努力', '学历贬值了', '健康才是底线'],
+    '{beauty_method}': ['刮痧', '拨筋', '冰导', '射频仪', '红腰子精华', '经络按摩', '食疗', '早睡', '不熬夜'],
+    '{funny_thing}': ['我室友', '今天地铁上', '我妈', '我老板', '相亲对象', '快递小哥', '我家的猫'],
+    '{hot_topic}': ['AI取代工作', '年轻人不婚不育', '房价跌了', 'AI高考', '00后整顿职场', '单身经济'],
+    '{embarrassing_thing}': ['打工人续命', '买假货', '暗恋失败', '减肥反弹', '社死现场'],
+    '{skill}': ['PS修图', '剪辑', '烹饪', '编程', '写作', '摄影', '理财', '英语口语', '手账', '速读'],
+    '{traditional_way}': ['报班', '死记硬背', '看书', '问人', '走弯路'],
+    '{tip}': ['先模仿再创新', '每天只练15分钟', '找对老师', '用AI辅助', '从项目学'],
+    '{pet}': ['我家猫', '楼下流浪猫', '朋友家的狗', '柯基', '布偶', '橘猫', '柴犬'],
+    '{cute_action}': ['打哈欠', '追尾巴', '歪头杀', '踩奶', '翻肚皮', '叼东西', '蹭人'],
+    '{exercise}': ['帕梅拉', '跳绳', '跑步', '力量训练', '瑜伽', '游泳', '爬楼梯', '快走'],
+    '{body_goal}': ['减脂', '增肌', '塑形', '马甲线', '蜜桃臀', '消除拜拜肉'],
+    '{product}': ['空气炸锅', '咖啡机', '美容仪', '降噪耳机', '平板', '扫地机器人', '养生壶', '颈椎按摩器'],
+    '{category}': ['小家电', '美妆', '健身', '数码', '家居', '零食', '文具'],
+    '{pain_point}': ['早上起不来', '没时间吃早餐', '久坐腰痛', '失眠', '皮肤暗沉', '掉发'],
+    '{competitor}': ['大牌', '同类产品', '以前用的', '网红款'],
+    '{feature}': ['不粘锅', '续航久', '颜值高', '智能控温', '静音', '便携'],
+    '{neg_state}': ['内耗', '焦虑', '讨好', '假装努力', '熬夜', 'emo'],
+    '{boday_goal}': ['减脂', '增肌', '塑形', '马甲线'],
+  };
+  let result = template;
+  Object.keys(fillMap).forEach(key => {
+    if (result.includes(key)) {
+      const options = fillMap[key];
+      result = result.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), options[Math.floor(Math.random() * options.length)]);
+    }
+  });
+  return result;
+}
+
+// Image analysis simulation (uses image colors/filename for style hints)
+function analyzeImageStyle(file) {
+  const name = file.name.toLowerCase();
+  let detected = [];
+  let desc = '';
+
+  if (name.includes('food') || name.includes('eat') || name.includes('cafe') || name.includes('coffee')) {
+    detected = ['美食感', '暖色调', '生活气息'];
+    desc = '画面充满烟火气，暖色调为主，非常适合美食探店或生活记录类内容';
+  } else if (name.includes('travel') || name.includes('city') || name.includes('view') || name.includes('sky')) {
+    detected = ['风景感', '开阔视野', '自由氛围'];
+    desc = '视野开阔，光线充足，非常适合旅行vlog或生活记录类内容';
+  } else if (name.includes('outfit') || name.includes('fashion') || name.includes('dress') || name.includes('look')) {
+    detected = ['时尚感', '穿搭元素', '氛围感'];
+    desc = '穿搭元素突出，光线均匀，适合OOTD或穿搭分享类内容';
+  } else {
+    // Default general analysis
+    const styleOptions = [
+      { tags: ['生活感', '自然光', '松弛氛围'], desc: '画面自然随性，带有生活感和松弛氛围，适合日常生活记录类内容' },
+      { tags: ['氛围感', '温暖色调', '治愈系'], desc: '整体色调温暖，有治愈感，非常适合情感类或生活记录内容' },
+      { tags: ['清新感', '高饱和度', '活力'], desc: '画面清新明亮，色彩丰富，适合旅行、探店等活力内容' },
+    ];
+    const picked = styleOptions[Math.floor(Math.random() * styleOptions.length)];
+    detected = picked.tags;
+    desc = picked.desc;
+  }
+  return { tags: detected, desc };
+}
+
+function handleDouyinUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  dyUploadedImage = file;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById('dy-preview-img');
+    const hint = document.getElementById('dy-upload-hint');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    hint.style.display = 'none';
+
+    // Show analysis
+    const analysis = analyzeImageStyle(file);
+    const styleResult = document.getElementById('dy-style-result');
+    const styleTags = document.getElementById('dy-style-tags');
+    const styleDesc = document.getElementById('dy-style-desc');
+
+    styleResult.style.display = 'block';
+    styleTags.innerHTML = analysis.tags.map(t =>
+      `<span class="dy-style-pill">${t}</span>`
+    ).join('');
+    styleDesc.textContent = analysis.desc;
+
+    // Auto-set image prompt
+    updateDouyinImagePrompt();
+    showToast('📸 图片上传成功！风格分析完毕');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDouyinDrop(event) {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    document.getElementById('dy-file-input').files = event.dataTransfer.files;
+    const fakeEvent = { target: { files: [file] } };
+    handleDouyinUpload(fakeEvent);
+    event.currentTarget.style.borderColor = 'rgba(254,44,85,0.4)';
+    event.currentTarget.style.background = '';
+  }
+}
+
+function selectDouyinNiche(el, niche) {
+  document.querySelectorAll('.dy-niche-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  dyNiche = niche;
+  updateDouyinImagePrompt();
+}
+
+function toggleDouyinStyle(el, style) {
+  el.classList.toggle('active');
+  if (el.classList.contains('active')) {
+    if (!dyStyles.includes(style)) dyStyles.push(style);
+  } else {
+    dyStyles = dyStyles.filter(s => s !== style);
+  }
+}
+
+function adjustDyCount(delta) {
+  dyCount = Math.max(5, Math.min(15, dyCount + delta));
+  document.getElementById('dy-count-display').textContent = dyCount;
+}
+
+function updateDouyinImagePrompt() {
+  const template = DOUYIN_TEMPLATES[dyNiche] || DOUYIN_TEMPLATES['生活记录'];
+  const styleDesc = dyStyles.length > 0 ? ', ' + dyStyles.join(' and ') + ' style' : '';
+  document.getElementById('dy-img-prompt').value = template.imagePromptBase + styleDesc + ', professional photography, 8K quality';
+}
+
+function generateDouyinCopy() {
+  const template = DOUYIN_TEMPLATES[dyNiche] || DOUYIN_TEMPLATES['生活记录'];
+  const prompt = document.getElementById('dy-prompt-input').value.trim();
+  const btn = document.getElementById('dy-gen-btn');
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> 正在生成文案...';
+
+  // Show skeleton loading
+  const resultsSection = document.getElementById('dy-results-section');
+  const resultsGrid = document.getElementById('dy-results-grid');
+  const imageSection = document.getElementById('dy-image-section');
+
+  resultsSection.style.display = 'block';
+  resultsGrid.innerHTML = Array.from({ length: dyCount }, (_, i) => `
+    <div class="dy-copy-card" style="opacity:0.6;">
+      <div class="dy-skeleton" style="width:60%;margin-bottom:10px;"></div>
+      <div class="dy-skeleton" style="width:100%;margin-bottom:6px;"></div>
+      <div class="dy-skeleton" style="width:80%;margin-bottom:6px;"></div>
+      <div class="dy-skeleton" style="width:90%;"></div>
+    </div>
+  `).join('');
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Simulate API generation delay
+  setTimeout(() => {
+    // Select & shuffle templates
+    const allCopies = [...template.copies];
+    // Shuffle
+    for (let i = allCopies.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [allCopies[i], allCopies[j]] = [allCopies[j], allCopies[i]];
+    }
+    const selected = allCopies.slice(0, dyCount);
+
+    // Fill templates
+    dyGeneratedCopies = selected.map(copy => fillDouyinTemplate(copy, dyNiche));
+
+    // Apply user prompt context if provided
+    if (prompt) {
+      const contextNote = `\n\n💬 基于你的描述「${prompt.substring(0, 30)}${prompt.length > 30 ? '...' : ''}」优化`;
+      dyGeneratedCopies = dyGeneratedCopies.map((copy, i) =>
+        i < 3 ? copy + contextNote : copy
+      );
+    }
+
+    // Add trending hashtags
+    const nichemTags = {
+      '生活记录': ['#生活记录', '#日常vlog', '#松弛感', '#治愈日常', '#真实生活'],
+      '美食探店': ['#探店', '#美食推荐', '#宝藏餐厅', '#吃货日记', '#好吃不贵'],
+      '旅行vlog': ['#旅行vlog', '#城市探索', '#旅行日记', '#说走就走', '#旅行攻略'],
+      '穿搭分享': ['#穿搭分享', '#今日OOTD', '#穿搭灵感', '#显瘦穿搭', '#平价穿搭'],
+      '知识分享': ['#知识分享', '#干货满满', '#学习打卡', '#技能提升', '#每天进步一点点'],
+      '情感治愈': ['#治愈系', '#情感共鸣', '#内心独白', '#给自己的一封信', '#慢生活'],
+    };
+    const tags = nichemTags[dyNiche] || ['#生活', '#分享', '#日常'];
+
+    // Render results
+    document.getElementById('dy-result-count').textContent = `（${dyGeneratedCopies.length}条）`;
+    resultsGrid.innerHTML = dyGeneratedCopies.map((copy, i) => {
+      const tagStr = tags.slice(0, 3 + Math.floor(Math.random() * 2)).join(' ');
+      const styleStr = dyStyles.length > 0 ? dyStyles[0] : '抖音爆款';
+      return `
+        <div class="dy-copy-card">
+          <div class="dy-copy-num">${i + 1}</div>
+          <p style="font-size:14px;line-height:1.7;color:#ddd;margin-bottom:8px;padding-right:28px;">${copy}</p>
+          <p style="font-size:11px;color:#FE2C55;line-height:1.6;">${tagStr}</p>
+          <div class="dy-copy-actions">
+            <button class="dy-copy-action-btn" onclick="copySingle(${i})"><i class="fas fa-copy"></i> 复制</button>
+            <button class="dy-copy-action-btn" onclick="editSingle(${i}, this)"><i class="fas fa-edit"></i> 编辑</button>
+            <span class="dy-style-pill">${styleStr}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Show image section
+    imageSection.style.display = 'block';
+    updateDouyinImagePrompt();
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fab fa-tiktok"></i> 重新生成';
+    showToast(`✅ 成功生成 ${dyGeneratedCopies.length} 条抖音文案！`);
+  }, 1800);
+}
+
+function copySingle(index) {
+  const text = dyGeneratedCopies[index];
+  if (text) {
+    navigator.clipboard.writeText(text).then(() => showToast('✅ 已复制到剪贴板！'));
+  }
+}
+
+function editSingle(index, btn) {
+  const card = btn.closest('.dy-copy-card');
+  const textEl = card.querySelector('p');
+  const currentText = dyGeneratedCopies[index];
+  textEl.contentEditable = 'true';
+  textEl.style.outline = '1px solid rgba(254,44,85,0.4)';
+  textEl.style.borderRadius = '6px';
+  textEl.style.padding = '6px';
+  textEl.focus();
+  btn.innerHTML = '<i class="fas fa-check"></i> 完成';
+  btn.onclick = () => {
+    dyGeneratedCopies[index] = textEl.textContent;
+    textEl.contentEditable = 'false';
+    textEl.style.outline = '';
+    btn.innerHTML = '<i class="fas fa-edit"></i> 编辑';
+    btn.onclick = () => editSingle(index, btn);
+    showToast('✏️ 修改已保存');
+  };
+}
+
+function copyAllDyCopy() {
+  if (dyGeneratedCopies.length === 0) return;
+  const allText = dyGeneratedCopies.map((copy, i) => `${i + 1}. ${copy}`).join('\n\n');
+  navigator.clipboard.writeText(allText).then(() => showToast(`✅ 已复制全部 ${dyGeneratedCopies.length} 条文案！`));
+}
+
+function generateDouyinImage() {
+  const promptText = document.getElementById('dy-img-prompt').value;
+  const container = document.getElementById('dy-generated-images');
+  const btn = document.getElementById('dy-img-gen-btn');
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> 生成中...';
+
+  // Show loading placeholders
+  container.innerHTML = Array.from({ length: 3 }, () => `
+    <div style="aspect-ratio:9/16;border-radius:14px;background:rgba(37,244,238,0.05);border:1px solid rgba(37,244,238,0.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+      <div class="dy-skeleton" style="width:40px;height:40px;border-radius:50%;"></div>
+      <p style="color:#555;font-size:12px;">生成中...</p>
+    </div>
+  `).join('');
+
+  // Use Pollinations.ai API to generate real images (free, no API key needed)
+  const encodedPrompt = encodeURIComponent(promptText + ', vertical 9:16 aspect ratio, TikTok cover style');
+  const seeds = [Math.floor(Math.random() * 99999), Math.floor(Math.random() * 99999), Math.floor(Math.random() * 99999)];
+
+  const imageUrls = seeds.map(seed =>
+    `https://image.pollinations.ai/prompt/${encodedPrompt}?width=360&height=640&seed=${seed}&nologo=true`
+  );
+
+  let loadedCount = 0;
+  container.innerHTML = imageUrls.map((url, i) => `
+    <div style="position:relative;border-radius:14px;overflow:hidden;aspect-ratio:9/16;background:rgba(37,244,238,0.05);border:1px solid rgba(37,244,238,0.1);">
+      <div id="dy-img-loading-${i}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;">
+        <div style="text-align:center;">
+          <i class="fas fa-circle-notch fa-spin" style="color:#25F4EE;font-size:24px;"></i>
+          <p style="color:#666;font-size:11px;margin-top:8px;">AI 生成中...</p>
+        </div>
+      </div>
+      <img src="${url}" alt="生成图片 ${i+1}"
+        style="width:100%;height:100%;object-fit:cover;display:block;"
+        onload="document.getElementById('dy-img-loading-${i}').style.display='none'; dyImageLoaded()"
+        onerror="document.getElementById('dy-img-loading-${i}').innerHTML='<p style=\\'color:#666;font-size:11px;text-align:center;padding:20px;\\'>图片生成失败，请重试</p>'; dyImageLoaded()"
+      />
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,0.7));display:flex;justify-content:flex-end;gap:8px;">
+        <a href="${url}" download="douyin-cover-${i+1}.jpg" style="padding:5px 10px;border-radius:6px;background:rgba(37,244,238,0.2);color:#25F4EE;font-size:11px;text-decoration:none;">
+          <i class="fas fa-download"></i> 下载
+        </a>
+      </div>
+    </div>
+  `).join('');
+
+  // Re-enable after images start loading
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-magic"></i> 重新生成';
+    showToast('🎨 封面图生成中，请稍候（约20-30秒）');
+  }, 1000);
+}
+
+function dyImageLoaded() {
+  // Just track loads silently
+}
+
+function initDouyinPage() {
+  // Initialize the Douyin page if needed
+  if (!document.getElementById('dy-preview-img').src || document.getElementById('dy-preview-img').style.display === 'none') {
+    updateDouyinImagePrompt();
+  }
+}
+
+// Platform: 即刻短文模板
+const JINJIE_TEMPLATES = {
+  '科技互联网': {
+      title: '🔭 关于AI，说几句不中听的',
+      body: `很多人问我：AI会不会替代程序员？\n\n我的看法是：AI替代的是"写代码的人"，不是"解决问题的人"。\n\n真正的危机不是AI太强，而是你把自己活成了API。\n\n会写for循环的人，和会思考产品逻辑的人，价值完全不同。\n\nAI时代，最重要的能力反而更"人类"了：\n· 判断力\n· 品味\n· 跨学科联想\n· 把模糊需求变清晰\n\n这才是你5年后还能吃饭的本事。\n\n#AI #程序员 #独立开发者 #思考`,
+      tags: '#AI #程序员 #独立开发者 #思考 #科技',
+      prompt: 'Minimalist tech thought leadership visual, dark mode aesthetic, subtle code on screen, warm desk lamp, intellectual atmosphere, 8K quality'
+    },
+    '职场观察': {
+      title: '💼 大厂5年，我学到了这3件事',
+      body: `1. 晋升的本质不是"干得好"，是"被看见"\n\n你以为埋头苦干就会有人看到？天真。\n\n要主动汇报、主动同步进度、主动提出方案。\n默默无闻=不存在。\n\n2. 不要和同事做朋友，但要做可靠的合作者\n\n职场关系是"利益共同体"，不是"情感共同体"。\n保持专业距离，反而更长久。\n\n3. 最重要的能力：把复杂的事情说清楚\n\n能用3句话说清的问题，就别用30页PPT。\n表达力=影响力=话语权。\n\n#职场 #大厂 #晋升 #职场干货`,
+      tags: '#职场 #大厂 #晋升 #职场干货 #观察',
+      prompt: 'Professional workspace with city view, laptop and notebook, warm afternoon light, thoughtfl atmosphere, 8K quality'
+    },
+    '读书随想': {
+      title: '📚 今年读到最好的观点',
+      body: `"你的时间花在哪里，你的人生就长什么样。"\n\n读完《纳瓦尔宝典》最震撼我的一句话。\n\n反观自己：\n· 刷短视频2小时→得到什么？情绪过山车\n· 深度阅读30分钟→得到什么？一个新视角\n\n时间不是"花"了，是"投资"了。\n\n你现在每天的时间，投在了哪些资产上？\n\n有的资产贬值（八卦/吵架/无脑刷）\n有的资产增值（读书/运动/深度交流）\n\n2026年，做一个有"时间品味"的人。\n\n#读书 #纳瓦尔宝典 #思考 #自我提升`,
+      tags: '#读书 #纳瓦尔宝典 #思考 #自我提升 #书评',
+      prompt: 'Aesthetic bookshelf with warm lamp light, open book and coffee, cozy reading nook, intellectual atmosphere, 8K quality'
+    },
+    '生活思考': {
+      title: '🌿 25岁后，我对"成功"的定义变了',
+      body: `以前觉得成功=有钱+有地位+被很多人认识。\n\n现在觉得成功=大部分时间在做自己喜欢的事+有几个能深聊的朋友+身体健康。\n\n这个变化不是"佛系了"，是"清醒了"。\n\n我们从小被灌输一套"标准成功模板"：\n好大学→大厂→升职→买房→结婚→生娃\n\n但没人有问过你：这是你想要的吗？\n\n成功的反义词不是失败，是"别人的期待"。\n\n今年最骄傲的事：第一次拒绝了不属于我的赛道。\n\n#生活思考 #成功定义 #自我认知 #成长`,
+      tags: '#生活思考 #成功定义 #自我认知 #成长 #随想',
+      prompt: 'Quiet contemplative scene, person siting by window with warm light, minimalist interior, peaceful mood, 8K quality'
+    },
+    '独立开发': {
+      title: '⌨️ 独立开发的第100天',
+      body: `第1个月：兴奋，觉得自己要财务自由了\n第2个月：焦虑，产品做出来了没人用\n第3个月：释然，开始享受"创造"本身\n\n最大的收获不是钱，是"自主权"。\n\n你做的每一个决定，都是你自己的。\n成也好败也好，不怪别人，也不被别人怪。\n\n给想入坑的人一句劝：\n先保证生存，再追求梦想。\n兼职做起比裸辞靠谱100倍。\n\n#独立开发 #indiehacker #程序员 #副业 #记录`,
+      tags: '#独立开发 #indiehacker #程序员 #副业 #记录',
+      prompt: 'Developer desk setup, dual monitors with code, warm LED strip lighting, indie maker aesthetic, 8K quality'
+    },
+    '设计观察': {
+      title: '🎨 好设计 vs 坏设计，差在哪？',
+      body: `用了10年苹果，终于想通了一件事：\n\n好设计不是"好看"，是"不用想"。\n\n· 坏设计：这个功能在哪？我该怎么操作？\n· 好设计：哦，原来这样就能做到。\n\n设计的最高境界是"消失"——\n用户感觉不到设计的存在，只感觉到"顺畅"。\n\n乔布斯说："Design is how it works."\n\n不是外观，是体验。\n\n#设计 #产品设计 #用户体验 #观察 #思考`,
+      tags: '#设计 #产品设计 #用户体验 #观察 #思考',
+      prompt: 'Minimalist design workspace, iPad with design app, clean white desk, soft natural light, design thinking aesthetic, 8K quality'
+    },
+    '城市漫步': {
+      title: '🏙️ 在北京走了100条胡同，这是我的发现',
+      body: `散步是最好的城市调研方式。\n\n最近走胡同的发现：\n\n1. 最好吃的店，都不在大众点评前10\n2. 最有故事的建筑，都藏在不起眼的拐角\n3. 最有趣的对话，都发生在菜市场和棋牌室\n\n我们对城市的认知，90%来自"目的地"——\n公司、家、常去的餐厅。\n\n剩下90%的城市，你从未走过。\n\n试试这个方法：每周选一个不认识的区域，漫无目的地走2小时。\n\n你会发现一个全新的城市。\n\n#城市漫步 #北京 #胡同 #探索 #生活`,
+      tags: '#城市漫步 #北京 #胡同 #探索 #生活',
+      prompt: 'Traditional Beijing hutong alley, warm sunset light, candid street photography, urban exploration aesthetic, 8K quality'
+    },
+    '极客日常': {
+      title: '⚡ 我的2026极客工具链',
+      body: `分享一下我现在的工具栈（极客向）：\n\n· 笔记：Obsidian+Git（数据完全自控）\n· 待办：Things3（GTD践行第4年）\n· 代码：Neovim+TMUX（终端即一切）\n· 搜索：Raycast（Mac上的神器）\n· AI：本地跑OAI模型+ChatGPT API（隐私+效率兼顾）\n\n原则只有一条：\n能本地跑的，不上云。\n能开源的，不用闭源。\n\n数字主权，越早重视越好。\n\n#极客 #工具推荐 #数字主权 #开源 #效率`,
+      tags: '#极客 #工具推荐 #数字主权 #开源 #效率',
+      prompt: 'Terminal screen with code, dark mode aesthetic, mechanical keyboard, geeky workspace, cyan LED lighting, 8K quality'
+    },
+  };
+
+// ==================== 即刻短文 JS ====================
+let jjNiche = '科技互联网';
+let jjStyle = '观点输出';
+let jjCount = 12;
+let jjUploadedImage = null;
+let jjGeneratedCopies = [];
+
+function selectJinjieCat(el, cat) {
+  document.querySelectorAll('.jj-cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  jjNiche = cat;
+}
+
+function toggleJinjieStyle(el, style) {
+  document.querySelectorAll('.jj-style-tag').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  jjStyle = style;
+}
+
+function adjustJjCount(delta) {
+  jjCount = Math.max(5, Math.min(15, jjCount + delta));
+  document.getElementById('jj-count-display').textContent = jjCount;
+}
+
+function handleJinjieUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  jjUploadedImage = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById('jj-preview-img');
+    const hint = document.getElementById('jj-upload-hint');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    hint.style.display = 'none';
+    showToast('📸 即刻配图上传成功！');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleJinjieDrop(event) {
+  event.preventDefault();
+  const file = event.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    document.getElementById('jj-file-input').files = event.dataTransfer.files;
+    const fakeEvent = { target: { files: [file] } };
+    handleJinjieUpload(fakeEvent);
+    event.currentTarget.style.borderColor = 'rgba(255,107,53,0.4)';
+    event.currentTarget.style.background = '';
+  }
+}
+
+function fillJinjieTemplate(template, userPrompt) {
+  const fillMap = {
+    '{tech}': ['GPT-5', 'Claude 4', 'Sora', 'Gemini Ultra', 'AI Agent', 'RAG', 'MCP', 'Copilot', 'Cursor', 'NotebookLM'],
+    '{company}': ['OpenAI', 'Google', 'Anthropic', '字节跳动', '腾讯', 'Apple', 'Meta', 'NVIDIA'],
+    '{language}': ['Python', 'TypeScript', 'Rust', 'Go', 'Swift', 'Kotlin'],
+    '{framework}': ['Next.js', 'React', 'Vue', 'FastAPI', 'Django', 'Svelte'],
+    '{tool}': ['Notion', 'Obsidian', 'VS Code', 'Figma', 'Raycast', 'Arc', 'Linear'],
+    '{book}': ['《纳瓦尔宝典》', '《思考快与慢》', '《系统之美》', '《人类简史》', '《被讨厌的勇气》'],
+    '{app}': ['小红书', '即刻', 'Flomo', '微信读书', '播客', 'Spotify'],
+    '{role}': ['产品经理', '设计师', '程序员', '创业者', '独立开发者', '自由职业者'],
+    '{year}': ['2026', '2025', '2024'],
+    '{skill}': ['写代码', '做设计', '写文案', '做决策', '表达观点', '深度思考'],
+    '{product_type}': ['SaaS', '小程序', 'Chrome插件', 'API服务', '知识付费', 'Newsletter'],
+    '{metric}': ['10万用户', '月入5万', '1000+订阅', '日活3000', '付费率15%'],
+    '{city}': ['北京', '上海', '杭州', '深圳', '成都', '广州'],
+    '{number}': ['3', '5', '7', '10', '100'],
+    '{time}': ['1个月', '3个月', '半年', '1年', '2年', '5年'],
+    '{feeling}': ['释然', '焦虑', '兴奋', '平静', '挫败', '充满希望', '迷茫'],
+    '{adj}': ['厉害', '离谱', '绝了', '炸裂', '意外', '颠覆认知'],
+    '{platform}': ['小红书', '即刻', '抖音', 'B站', '公众号', 'Twitter'],
+    '{trend}': ['AI Agent', '个人品牌', '数字游民', '独立开发', '一人公司', '创作者经济'],
+    '{opinion}': ['AI不会替代你，不会用AI的人才会被替代', '最好的投资是投资自己', '效率工具用太多反而低效', '简单比复杂更难', '输出比输入更重要'],
+    '{insight}': ['大部分人在用1.0的方法应对2.0的世界', '你焦虑的不是能力不足，是选择太多', '真正的高手都在做减法', '认知差距比能力差距更致命', '最好的学习是教会别人'],
+  };
+  let result = template;
+  Object.keys(fillMap).forEach(key => {
+    if (result.includes(key)) {
+      const options = fillMap[key];
+      result = result.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), options[Math.floor(Math.random() * options.length)]);
+    }
+  });
+  if (userPrompt) {
+    result = result.replace(/{prompt}/g, userPrompt);
+  }
+  return result;
+}
+
+function generateJinjieCopy() {
+  const btn = document.getElementById('jj-gen-btn');
+  const userPrompt = document.getElementById('jj-prompt-input')?.value || '';
+  const template = JINJIE_TEMPLATES[jjNiche] || JINJIE_TEMPLATES['科技互联网'];
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> 生成中...';
+
+  setTimeout(() => {
+    jjGeneratedCopies = [];
+
+    // Style-based opening hooks
+    const styleHooks = {
+      '观点输出': ['💡 ', '🔥 ', '说实话，', '讲真，', '我想说：', '有一个观点：', '直接说结论：', '不吐不快：'],
+      '冷静分析': ['📊 ', '分析一下：', '数据说话：', '理性看：', '从逻辑上看：', '拆解一下：', '客观来说：', '换个角度：'],
+      '幽默吐槽': ['😂 ', '笑死，', '吐槽一下：', '不是我说，', '什么鬼：', '就离谱：', '救命啊：', '我服了：'],
+      '深度思考': ['🧠 ', '思考一个问题：', '背后逻辑是：', '本质上：', '底层原因：', '换个维度看：', '往深处想：', '细想一下：'],
+      '反直觉': ['🔄 ', '反常识的是：', '你以为的其实是错的：', '真相恰恰相反：', '和直觉相反：', '大部分人都搞反了：', '打破认知：', '没想到吧：'],
+    };
+
+    const hooks = styleHooks[jjStyle] || styleHooks['观点输出'];
+
+    // Generate variations based on template body
+    const baseBody = template.body;
+    const baseTags = template.tags;
+
+    for (let i = 0; i < jjCount; i++) {
+      const hook = hooks[Math.floor(Math.random() * hooks.length)];
+      let copy = fillJinjieTemplate(baseBody, userPrompt);
+
+      // Add style-specific twist
+      if (jjStyle === '幽默吐槽') {
+        const twists = ['（笑死', '（什么鬼', '（我人没了', '（离大谱', '（认真的吗'];
+        copy = copy + ' ' + twists[Math.floor(Math.random() * twists.length)] + '）';
+      } else if (jjStyle === '反直觉') {
+        const counters = ['\n\n但大多数人做反了。', '\n\n你品，你细品。', '\n\n越早想通越好。', '\n\n这条可能得罪人，但必须说。'];
+        copy = copy + counters[Math.floor(Math.random() * counters.length)];
+      }
+
+      // Prepend hook
+      copy = hook + copy;
+
+      jjGeneratedCopies.push(copy);
+    }
+
+    // Render results
+    const resultsSection = document.getElementById('jj-results-section');
+    const resultsGrid = document.getElementById('jj-results-grid');
+    const resultCount = document.getElementById('jj-result-count');
+
+    resultsSection.style.display = 'block';
+    resultCount.textContent = `(共 ${jjGeneratedCopies.length} 条)`;
+
+    resultsGrid.innerHTML = jjGeneratedCopies.map((copy, i) => {
+      const tagArr = baseTags.split(' ').filter(t => t);
+      const tagStr = tagArr.map(t => `<span class="jj-style-pill">${t}</span>`).join('');
+      return `
+        <div class="jj-copy-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:700;color:#FF6B35;">#${i + 1}</span>
+            <span class="jj-style-pill">${jjStyle}</span>
+          </div>
+          <p style="font-size:13px;line-height:1.8;color:#ddd;margin-bottom:10px;white-space:pre-wrap;">${copy}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">${tagStr}</div>
+          <div class="jj-copy-actions">
+            <button class="jj-copy-action-btn" onclick="copySingleJj(${i})"><i class="fas fa-copy"></i> 复制</button>
+            <button class="jj-copy-action-btn" onclick="editSingleJj(${i}, this)"><i class="fas fa-edit"></i> 编辑</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-bolt"></i> 重新生成';
+    showToast(`✅ 成功生成 ${jjGeneratedCopies.length} 条即刻短文！`);
+  }, 1500);
+}
+
+function copySingleJj(index) {
+  const text = jjGeneratedCopies[index];
+  if (text) {
+    navigator.clipboard.writeText(text).then(() => showToast('✅ 已复制到剪贴板！'));
+  }
+}
+
+function editSingleJj(index, btn) {
+  const card = btn.closest('.jj-copy-card');
+  const textEl = card.querySelector('p');
+  const currentText = jjGeneratedCopies[index];
+  textEl.contentEditable = 'true';
+  textEl.style.outline = '1px solid rgba(255,107,53,0.4)';
+  textEl.style.borderRadius = '6px';
+  textEl.style.padding = '6px';
+  textEl.focus();
+  btn.innerHTML = '<i class="fas fa-check"></i> 完成';
+  btn.onclick = () => {
+    jjGeneratedCopies[index] = textEl.textContent;
+    textEl.contentEditable = 'false';
+    textEl.style.outline = '';
+    btn.innerHTML = '<i class="fas fa-edit"></i> 编辑';
+    btn.onclick = () => editSingleJj(index, btn);
+    showToast('✏️ 修改已保存');
+  };
+}
+
+function copyAllJjCopy() {
+  if (jjGeneratedCopies.length === 0) return;
+  const allText = jjGeneratedCopies.map((copy, i) => `${i + 1}. ${copy}`).join('\n\n---\n\n');
+  navigator.clipboard.writeText(allText).then(() => showToast(`✅ 已复制全部 ${jjGeneratedCopies.length} 条即刻短文！`));
+}
+
+function initJinjiePage() {
+  // Initialize the JinJie page
+  if (!jjGeneratedCopies.length) {
+    // Reset state on first visit
+  }
+}
+
+  // ==================== INIT ====================
+  drawConnections();
+window.addEventListener('resize', drawConnections);
+initDashboard();
+</script>
+</body>
+</html>

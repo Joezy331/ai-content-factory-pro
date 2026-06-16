@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory Pro — Agent架构设计</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #FF2D78;
+    --accent2: #7C3AED;
+    --accent3: #2563EB;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .brand {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px; font-weight: 800;
+  }
+  .header-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .header-sub { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .badge {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; letter-spacing: 0.5px;
+  }
+
+  /* Section titles */
+  .section-label {
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+  .section-title {
+    font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .section-desc {
+    font-size: 14px; color: var(--muted); margin-bottom: 28px; max-width: 640px;
+  }
+
+  /* Mermaid container */
+  .mermaid-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  .mermaid-wrap .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+  .mermaid-title {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    margin-bottom: 16px; text-align: center;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  /* Agent cards grid */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .agent-card:nth-child(1)::before { background: linear-gradient(90deg, #FF2D78, #FF6B6B); }
+  .agent-card:nth-child(2)::before { background: linear-gradient(90deg, #7C3AED, #A78BFA); }
+  .agent-card:nth-child(3)::before { background: linear-gradient(90deg, #2563EB, #60A5FA); }
+  .agent-card:nth-child(4)::before { background: linear-gradient(90deg, #059669, #34D399); }
+  .agent-card:nth-child(5)::before { background: linear-gradient(90deg, #000000, #FE2C55); }
+  .agent-card:nth-child(6)::before { background: linear-gradient(90deg, #D97706, #FBBF24); }
+  .agent-card:nth-child(7)::before { background: linear-gradient(90deg, #0891B2, #22D3EE); }
+
+  .agent-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .agent-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .agent-card:nth-child(1) .agent-icon { background: linear-gradient(135deg, #FF2D78, #FF6B6B); }
+  .agent-card:nth-child(2) .agent-icon { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
+  .agent-card:nth-child(3) .agent-icon { background: linear-gradient(135deg, #2563EB, #60A5FA); }
+  .agent-card:nth-child(4) .agent-icon { background: linear-gradient(135deg, #059669, #34D399); }
+  .agent-card:nth-child(5) .agent-icon { background: linear-gradient(135deg, #000, #FE2C55); }
+  .agent-card:nth-child(6) .agent-icon { background: linear-gradient(135deg, #D97706, #FBBF24); }
+  .agent-card:nth-child(7) .agent-icon { background: linear-gradient(135deg, #0891B2, #22D3EE); }
+
+  .agent-name { font-size: 15px; font-weight: 700; }
+  .agent-name-en { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  .agent-desc {
+    font-size: 13px; color: #444; margin-bottom: 16px;
+    line-height: 1.7;
+  }
+
+  .io-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .io-item {
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .io-label {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+  .io-value { font-size: 12px; color: var(--fg); line-height: 1.5; }
+
+  .agent-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .agent-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+    background: #f0f0f5; color: #555;
+  }
+
+  /* Collaboration section */
+  .collab-section { margin-bottom: 36px; }
+  .collab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .collab-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .collab-flow {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .collab-node {
+    font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 6px;
+    color: #fff;
+  }
+  .collab-arrow { color: var(--muted); font-size: 14px; }
+  .collab-desc { font-size: 13px; color: #444; line-height: 1.6; }
+  .collab-highlight {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    margin-top: 8px;
+  }
+
+  /* Design principles */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .principle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .principle-icon { font-size: 24px; margin-bottom: 8px; }
+  .principle-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .principle-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* Print */
+  @media print {
+    body { background: #fff; }
+    .page { padding: 20px; }
+    .agent-card:hover { transform: none; box-shadow: var(--shadow); }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .page { padding: 24px 20px; }
+    .agents-grid { grid-template-columns: 1fr; }
+    .collab-grid { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: repeat(2, 1fr); }
+    .io-block { grid-template-columns: 1fr; }
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="brand">A</div>
+      <div>
+        <div class="header-title">AI Content Factory Pro</div>
+        <div class="header-sub">Agent Architecture Design</div>
+      </div>
+    </div>
+    <span class="badge">03 / 04</span>
+  </div>
+
+  <!-- Section: Architecture Overview -->
+  <div class="reveal">
+    <div class="section-label">Architecture</div>
+    <div class="section-title">7-Agent 协作架构</div>
+    <div class="section-desc">
+      每个 Agent 职责单一、边界清晰，通过结构化数据流串联，形成「发现→创作→适配→审核→发布」的完整链路。人工审核节点确保 AI 不脱离控制。
+    </div>
+  </div>
+
+  <!-- Mermaid: Full Agent Flow -->
+  <div class="mermaid-wrap reveal">
+    <div class="mermaid-title">Agent 协作全景流程</div>
+    <div class="mermaid">
+flowchart TD
+    subgraph 输入层
+        U[👤 用户输入主题] --> HT
+    end
+
+    subgraph Agent层
+        HT["🔥 Hot Topic Agent<br/>热点发现与筛选"]
+        HT -->|热点报告| CA
+        CA["✍️ Content Agent<br/>多风格内容生成"]
+        CA -->|文案+提示词| IA
+        IA["🎨 Image Agent<br/>配图生成"]
+        IA -->|图文内容| CPA
+        CPA["🔄 Cross Platform Agent<br/>小红书/即刻适配"]
+        CPA -->|平台定制内容| TCA
+        TCA["🎵 TikTok Creative Agent<br/>抖音爆款生成"]
+        TCA -->|双平台内容| RA
+        CPA -->|小红书/即刻内容| RA
+        RA["🛡️ Review Agent<br/>人工审核检查点"]
+    end
+
+    subgraph 人工层
+        RA -->|✅ 通过| PA
+        RA -->|✏️ 修改| CA
+        RA -->|❌ 驳回| HT
+    end
+
+    subgraph 输出层
+        PA["🚀 Publish Agent<br/>一键多平台发布"]
+        PA --> XHS["📕 小红书"]
+        PA --> JJ["⚡ 即刻"]
+        PA --> DY["🎵 抖音"]
+        PA -->|发布数据| HT
+    end
+
+    style HT fill:#FF2D78,color:#fff,stroke:none
+    style CA fill:#7C3AED,color:#fff,stroke:none
+    style IA fill:#2563EB,color:#fff,stroke:none
+    style CPA fill:#059669,color:#fff,stroke:none
+    style TCA fill:#1a1a1a,color:#fff,stroke:none
+    style RA fill:#D97706,color:#fff,stroke:none
+    style PA fill:#0891B2,color:#fff,stroke:none
+    style U fill:#f0f0f5,color:#333,stroke:#ddd
+    style XHS fill:#ff2442,color:#fff,stroke:none
+    style JJ fill:#FF6B35,color:#fff,stroke:none
+    style DY fill:#000,color:#fff,stroke:none
+    </div>
+  </div>
+
+  <!-- Agent Cards -->
+  <div class="reveal">
+    <div class="section-label">Agents</div>
+    <div class="section-title">7 个 Agent 详解</div>
+    <div class="section-desc">每个 Agent 只做一件事，做到极致。输入输出标准化，下游 Agent 无需关心上游实现细节。</div>
+  </div>
+
+  <div class="agents-grid">
+
+    <!-- 01 Hot Topic Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-fire"></i></div>
+        <div>
+          <div class="agent-name">热点发现 Agent</div>
+          <div class="agent-name-en">Hot Topic Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        自动扫描各平台热搜榜单与趋势数据，识别与用户主题匹配的高热度话题，输出结构化热点报告，包含热度值、情绪倾向和推荐理由。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">用户主题关键词<br/>平台选择</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">热点报告<br/>（话题+热度+情绪+推荐理由）</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">趋势识别</span>
+        <span class="agent-tag">情绪分析</span>
+        <span class="agent-tag">多源聚合</span>
+      </div>
+    </div>
+
+    <!-- 02 Content Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-pen-fancy"></i></div>
+        <div>
+          <div class="agent-name">内容生成 Agent</div>
+          <div class="agent-name-en">Content Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        基于热点报告，生成多风格文案（干货/种草/情感/搞笑等），同时产出配图提示词，确保图文语义一致。支持小红书长图文和即刻短文两种模式。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">热点报告<br/>用户风格偏好</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">多版本文案<br/>+ 图片提示词</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">多风格生成</span>
+        <span class="agent-tag">图文一致</span>
+        <span class="agent-tag">模板引擎</span>
+      </div>
+    </div>
+
+    <!-- 03 Image Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-image"></i></div>
+        <div>
+          <div class="agent-name">图片生成 Agent</div>
+          <div class="agent-name-en">Image Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        接收文案与配图提示词，调用 AI 图片生成服务产出适配各平台尺寸的原创配图。自动匹配竖版（抖音9:16）、方形（小红书1:1）、横版比例。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">图片提示词<br/>目标平台尺寸</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">平台适配配图<br/>（多尺寸）</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">AI生图</span>
+        <span class="agent-tag">尺寸适配</span>
+        <span class="agent-tag">风格一致</span>
+      </div>
+    </div>
+
+    <!-- 04 Cross Platform Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-arrows-alt"></i></div>
+        <div>
+          <div class="agent-name">跨平台适配 Agent</div>
+          <div class="agent-name-en">Cross Platform Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        将通用文案按平台特性重写：小红书加 emoji + 标签 + 种草语气，即刻精炼观点 + 话题标签。同一内容，两种表达，最大化各平台传播效果。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">通用图文内容<br/>目标平台列表</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">小红书版内容<br/>即刻版内容</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">平台适配</span>
+        <span class="agent-tag">语气转换</span>
+        <span class="agent-tag">标签优化</span>
+      </div>
+    </div>
+
+    <!-- 05 TikTok Creative Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fab fa-tiktok"></i></div>
+        <div>
+          <div class="agent-name">抖音创意 Agent</div>
+          <div class="agent-name-en">TikTok Creative Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        专为抖音生态设计：分析用户上传图片的风格与场景，匹配14个内容赛道和10种爆款风格，生成10-15条带钩子、有节奏、符合抖音语感的短视频文案。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">用户上传图片<br/>赛道+风格选择</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">10-15条抖音文案<br/>+ 配图提示词</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">图片理解</span>
+        <span class="agent-tag">爆款钩子</span>
+        <span class="agent-tag">赛道匹配</span>
+      </div>
+    </div>
+
+    <!-- 06 Review Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-shield-alt"></i></div>
+        <div>
+          <div class="agent-name">审核检查点 Agent</div>
+          <div class="agent-name-en">Review Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        所有 AI 产出必须经过人工审核：可逐条通过、编辑修改或整批驳回。驳回后回流到对应 Agent 重新生成，确保内容质量和品牌安全，是整个链路的"安全阀"。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">全部待发布内容<br/>（多平台版本）</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">✅ 通过 / ✏️ 修改<br/>❌ 驳回（回流）</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">人工审核</span>
+        <span class="agent-tag">三路分支</span>
+        <span class="agent-tag">安全阀</span>
+      </div>
+    </div>
+
+    <!-- 07 Publish Agent -->
+    <div class="agent-card reveal">
+      <div class="agent-header">
+        <div class="agent-icon"><i class="fas fa-rocket"></i></div>
+        <div>
+          <div class="agent-name">发布 Agent</div>
+          <div class="agent-name-en">Publish Agent</div>
+        </div>
+      </div>
+      <div class="agent-desc">
+        审核通过后一键发布到小红书、即刻、抖音三个平台，并回收发布数据（阅读/点赞/评论），将数据回流给热点发现 Agent，形成「创作→发布→反馈」闭环飞轮。
+      </div>
+      <div class="io-block">
+        <div class="io-item">
+          <div class="io-label">📥 输入</div>
+          <div class="io-value">审核通过的内容<br/>发布计划</div>
+        </div>
+        <div class="io-item">
+          <div class="io-label">📤 输出</div>
+          <div class="io-value">发布结果<br/>+ 数据回流</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        <span class="agent-tag">一键发布</span>
+        <span class="agent-tag">数据回流</span>
+        <span class="agent-tag">闭环飞轮</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Agent Collaboration -->
+  <div class="collab-section reveal">
+    <div class="section-label">Collaboration</div>
+    <div class="section-title">Agent 如何协同</div>
+    <div class="section-desc">7 个 Agent 通过结构化数据传递协作，每个 Agent 只依赖上游的输出格式，不依赖实现细节——这就是"接口契约"。</div>
+
+    <div class="collab-grid">
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#FF2D78;">Hot Topic</span>
+          <span class="collab-arrow">→</span>
+          <span class="collab-node" style="background:#7C3AED;">Content</span>
+        </div>
+        <div class="collab-desc">热点报告传递「话题+情绪+热度」，Content Agent 据此决定文案风格和切入点。不是凭空创作，而是「有据可依的生成」。</div>
+        <div class="collab-highlight">💡 解决：选题靠感觉 → 数据驱动选题</div>
+      </div>
+
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#7C3AED;">Content</span>
+          <span class="collab-arrow">→</span>
+          <span class="collab-node" style="background:#2563EB;">Image</span>
+        </div>
+        <div class="collab-desc">文案和图片提示词同源生成，图片 Agent 拿到的是语义对齐的 prompt，而非脱离文案的独立描述。</div>
+        <div class="collab-highlight">💡 解决：文不对图 → 图文语义一致</div>
+      </div>
+
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#2563EB;">Image</span>
+          <span class="collab-arrow">→</span>
+          <span class="collab-node" style="background:#059669;">Cross Platform</span>
+        </div>
+        <div class="collab-desc">拿到完整图文后，Cross Platform Agent 按各平台特性重写标题、调整语气、添加标签，同一内容多种表达。</div>
+        <div class="collab-highlight">💡 解决：一个版本到处发 → 平台定制化</div>
+      </div>
+
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#059669;">Cross Platform</span>
+          <span class="collab-arrow">+</span>
+          <span class="collab-node" style="background:#1a1a1a;">TikTok</span>
+        </div>
+        <div class="collab-desc">两条并行路径汇入审核：Cross Platform 产出小红书/即刻内容，TikTok Agent 产出抖音内容，统一进入人工审核。</div>
+        <div class="collab-highlight">💡 解决：各平台各自为战 → 统一审核出口</div>
+      </div>
+
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#D97706;">Review</span>
+          <span class="collab-arrow">⇄</span>
+          <span class="collab-node" style="background:#7C3AED;">Content</span>
+        </div>
+        <div class="collab-desc">审核不通过时，修改回流到 Content Agent 重新生成，驳回则回流到 Hot Topic Agent 换题。人不满意，AI 就重做。</div>
+        <div class="collab-highlight">💡 解决：AI 不可控 → 人工干预 + 自动重做</div>
+      </div>
+
+      <div class="collab-card">
+        <div class="collab-flow">
+          <span class="collab-node" style="background:#0891B2;">Publish</span>
+          <span class="collab-arrow">→</span>
+          <span class="collab-node" style="background:#FF2D78;">Hot Topic</span>
+        </div>
+        <div class="collab-desc">发布后的阅读/互动数据回流给 Hot Topic Agent，修正热点预测模型，形成「创作→发布→反馈→优化」的闭环飞轮。</div>
+        <div class="collab-highlight">💡 解决：发完就不管 → 数据驱动持续优化</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mermaid: Agent Collaboration Diagram -->
+  <div class="mermaid-wrap reveal">
+    <div class="mermaid-title">Agent 协作数据流</div>
+    <div class="mermaid">
+flowchart LR
+    subgraph 数据流
+        direction LR
+        A["🔥 热点报告<br/>{topic, heat, sentiment}"]
+        B["✍️ 文案+Prompt<br/>{copies, image_prompt}"]
+        C["🎨 配图<br/>{image_url, dimensions}"]
+        D["🔄 平台内容<br/>{xhs_content, jj_content}"]
+        E["🎵 抖音内容<br/>{douyin_copies, image_prompt}"]
+        F["🛡️ 审核结果<br/>{approved, modified, rejected}"]
+        G["🚀 发布数据<br/>{views, likes, comments}"]
+    end
+
+    A --> B --> C --> D --> F
+    C --> E --> F
+    F -->|通过| G
+    F -->|修改| B
+    F -->|驳回| A
+    G -.->|数据回流| A
+
+    style A fill:#FF2D78,color:#fff,stroke:none
+    style B fill:#7C3AED,color:#fff,stroke:none
+    style C fill:#2563EB,color:#fff,stroke:none
+    style D fill:#059669,color:#fff,stroke:none
+    style E fill:#1a1a1a,color:#fff,stroke:none
+    style F fill:#D97706,color:#fff,stroke:none
+    style G fill:#0891B2,color:#fff,stroke:none
+    </div>
+  </div>
+
+  <!-- Design Principles -->
+  <div class="reveal">
+    <div class="section-label">Principles</div>
+    <div class="section-title">架构设计原则</div>
+  </div>
+
+  <div class="principles reveal">
+    <div class="principle">
+      <div class="principle-icon">🎯</div>
+      <div class="principle-title">单一职责</div>
+      <div class="principle-desc">每个 Agent 只做一件事，边界清晰，互不干扰</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">🔗</div>
+      <div class="principle-title">接口契约</div>
+      <div class="principle-desc">Agent 间通过结构化数据传递，上游换实现不影响下游</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">🛡️</div>
+      <div class="principle-title">人在回路</div>
+      <div class="principle-desc">AI 做执行，人做决策，审核节点是安全阀而非可选步骤</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">🔄</div>
+      <div class="principle-title">闭环飞轮</div>
+      <div class="principle-desc">发布数据回流优化选题，越用越准，形成正向循环</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    AI Content Factory Pro · Agent Architecture Design · Portfolio 03/04
+  </div>
+
+</div>
+
+<script>
+  // Mermaid init
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#f8f9fb',
+      primaryTextColor: '#333',
+      primaryBorderColor: '#ddd',
+      lineColor: '#999',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', padding: 16, htmlLabels: true }
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

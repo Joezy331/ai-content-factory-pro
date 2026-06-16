@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Content Factory Pro - 项目背景与用户分析</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --pink: #D4537E;
+    --pink-light: #FBEAF0;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --green: #639922;
+    --green-light: #EAF3DE;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --g50: #F9F8F6; --g100: #F1EFE8; --g200: #E5E3DC;
+    --g400: #888780; --g600: #5F5E5A; --g800: #3A3A38; --g900: #1A1A1A;
+    --r: 12px; --rs: 8px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter','Noto Sans SC',-apple-system,sans-serif;
+    background: var(--g50); color: var(--g800); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page {
+    max-width:960px; margin:0 auto; padding:36px 40px 40px;
+  }
+
+  /* Header */
+  .header {
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:28px; padding-bottom:18px; border-bottom:1px solid var(--g200);
+  }
+  .header-icon {
+    width:42px; height:42px; background:var(--pink); border-radius:11px;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px;
+    flex-shrink:0;
+  }
+  .header h1 { font-size:20px; font-weight:700; color:var(--g900); }
+  .header-sub { font-size:12px; color:var(--g400); margin-top:2px; }
+  .header-right { margin-left:auto; }
+  .badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:5px 12px; background:var(--pink-light); color:var(--pink);
+    border-radius:16px; font-size:11px; font-weight:500;
+  }
+
+  /* KPI */
+  .kpi-row {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    margin-bottom:24px;
+  }
+  .kpi {
+    background:#fff; border-radius:var(--rs); padding:14px 12px;
+    text-align:center; border:1px solid var(--g200);
+  }
+  .kpi-num { font-size:24px; font-weight:700; margin-bottom:2px; }
+  .kpi-label { font-size:10px; color:var(--g400); }
+
+  /* Section Title */
+  .stitle {
+    display:flex; align-items:center; gap:8px; margin-bottom:12px;
+  }
+  .stitle-dot { width:7px; height:7px; border-radius:50%; }
+  .stitle h2 { font-size:15px; font-weight:600; color:var(--g900); }
+  .stitle span { font-size:11px; color:var(--g400); font-weight:400; }
+
+  /* Section block */
+  .block { margin-bottom:24px; }
+
+  /* Industry 2x2 */
+  .ind-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .ind-card {
+    background:#fff; border-radius:var(--rs); padding:14px;
+    border:1px solid var(--g200);
+  }
+  .ind-label {
+    font-size:11px; font-weight:600; margin-bottom:4px;
+    display:flex; align-items:center; gap:5px;
+  }
+  .ind-card p { font-size:12px; line-height:1.6; color:var(--g600); }
+
+  /* Pain points */
+  .pain-list { display:flex; flex-direction:column; gap:8px; }
+  .pain-item {
+    display:flex; gap:12px; background:#fff; border-radius:var(--rs);
+    padding:12px 14px; border:1px solid var(--g200);
+  }
+  .pain-bar { width:3px; border-radius:2px; flex-shrink:0; margin-top:1px; }
+  .pain-title { font-size:12px; font-weight:600; margin-bottom:2px; }
+  .pain-desc { font-size:11px; color:var(--g600); line-height:1.55; }
+  .pain-stat {
+    font-size:10px; color:var(--g400); margin-top:3px; font-style:italic;
+  }
+
+  /* Personas */
+  .persona-grid {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:10px;
+  }
+  .persona {
+    background:#fff; border-radius:var(--r); padding:14px;
+    border:1px solid var(--g200);
+    display:flex; flex-direction:column;
+  }
+  .p-header {
+    display:flex; flex-direction:column; align-items:center;
+    text-align:center; margin-bottom:8px;
+  }
+  .p-avatar {
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:600; color:#fff; margin-bottom:6px;
+  }
+  .p-name { font-size:13px; font-weight:600; }
+  .p-tag { font-size:10px; color:var(--g400); margin-top:1px; }
+  .p-quote {
+    font-size:11px; color:var(--g600); line-height:1.5;
+    padding:8px 10px; background:var(--g50); border-radius:6px;
+    margin-bottom:8px; font-style:italic; flex:1;
+  }
+  .p-needs { display:flex; flex-wrap:wrap; gap:3px; justify-content:center; }
+  .p-need {
+    font-size:9px; padding:2px 7px; border-radius:4px; font-weight:500;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top:24px; padding-top:14px; border-top:1px solid var(--g200);
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:10px; color:var(--g400);
+  }
+
+  /* Print */
+  @media print {
+    body { background:#fff; }
+    .page { padding:16px 24px; }
+  }
+  @media (max-width:768px) {
+    .page { padding:20px 16px; }
+    .kpi-row { grid-template-columns:1fr 1fr; }
+    .ind-grid { grid-template-columns:1fr; }
+    .persona-grid { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:480px) {
+    .persona-grid { grid-template-columns:1fr; }
+    .kpi-row { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon"><i class="fas fa-robot"></i></div>
+    <div>
+      <h1>AI Content Factory Pro</h1>
+      <div class="header-sub">AI-Powered Multi-Platform Content Engine</div>
+    </div>
+    <div class="header-right">
+      <span class="badge"><i class="fas fa-file-alt"></i> 作品集 01/04</span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--pink);">2.1亿</div>
+      <div class="kpi-label">中国内容创作者规模</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--purple);">70%</div>
+      <div class="kpi-label">时间耗在非创意环节</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--teal);">4h→15min</div>
+      <div class="kpi-label">单篇生产周期压缩</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--amber);">16x</div>
+      <div class="kpi-label">AI 产能提升倍率</div>
+    </div>
+  </div>
+
+  <!-- 项目背景 -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--pink);"></div>
+      <h2>项目背景</h2>
+      <span>Background</span>
+    </div>
+    <div style="background:#fff; border-radius:var(--rs); padding:14px 16px; border:1px solid var(--g200);">
+      <p style="font-size:12px; line-height:1.7; color:var(--g600);">
+        内容创作进入<strong style="color:var(--g900);">"量质双压"</strong>时代——平台日更需求增长 3x，但创作者 70% 时间耗在选题、排版、多平台适配等重复劳动上。AI Content Factory Pro 通过 Agent 工作流实现<strong style="color:var(--pink);">热点捕捉 → 内容生成 → 图片创作 → 多平台适配 → 人工审核</strong>的全链路自动化，让创作者回归创意本身。
+      </p>
+    </div>
+  </div>
+
+  <!-- 行业现状 -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--red);"></div>
+      <h2>行业现状</h2>
+      <span>Industry Landscape</span>
+    </div>
+    <div class="ind-grid">
+      <div class="ind-card">
+        <div class="ind-label" style="color:var(--red);"><i class="fas fa-arrow-trend-up"></i> 供给端</div>
+        <p>AI 生成内容爆发式增长，日均产出超 5000 万条，但同质化严重，爆款率不足 2%</p>
+      </div>
+      <div class="ind-card">
+        <div class="ind-label" style="color:var(--purple);"><i class="fas fa-users"></i> 需求端</div>
+        <p>平台算法偏好高频更新，创作者面临"日更焦虑"，多平台分发成本指数级增长</p>
+      </div>
+      <div class="ind-card">
+        <div class="ind-label" style="color:var(--teal);"><i class="fas fa-puzzle-piece"></i> 工具端</div>
+        <p>现有工具"单点割裂"——ChatGPT 写文、MidJourney 出图、手动搬运，流程碎片化</p>
+      </div>
+      <div class="ind-card">
+        <div class="ind-label" style="color:var(--amber);"><i class="fas fa-lightbulb"></i> 机会端</div>
+        <p>Agent + HITL 模式成熟，端到端工作流自动化成为内容赛道新基建</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户痛点 -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--purple);"></div>
+      <h2>用户痛点</h2>
+      <span>Pain Points</span>
+    </div>
+    <div class="pain-list">
+      <div class="pain-item">
+        <div class="pain-bar" style="background:var(--red);"></div>
+        <div>
+          <div class="pain-title" style="color:var(--red);">选题焦虑 — 热点永远慢半拍</div>
+          <div class="pain-desc">热点窗口仅 2-4h，人工刷榜追热点效率极低，经常错过流量高峰</div>
+          <div class="pain-stat">70% 创作者认为选题是最耗时环节</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-bar" style="background:var(--purple);"></div>
+        <div>
+          <div class="pain-title" style="color:var(--purple);">创作低效 — 工具割裂改一轮 2-3h</div>
+          <div class="pain-desc">写文、出图、排版各用不同工具，流程割裂，单篇平均耗时 4h，创意仅占 30%</div>
+          <div class="pain-stat">60% 时间消耗在非创意环节</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-bar" style="background:var(--teal);"></div>
+        <div>
+          <div class="pain-title" style="color:var(--teal);">多平台适配 — 同一内容重写 3 遍</div>
+          <div class="pain-desc">小红书种草体、抖音爆款钩子体、即刻观点体，格式差异大，手动改写痛苦</div>
+          <div class="pain-stat">60% 创作者只做单平台，放弃多平台增长</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户画像 -->
+  <div class="block">
+    <div class="stitle">
+      <div class="stitle-dot" style="background:var(--blue);"></div>
+      <h2>用户画像</h2>
+      <span>User Personas</span>
+    </div>
+    <div class="persona-grid">
+      <!-- 小红书博主 -->
+      <div class="persona">
+        <div class="p-header">
+          <div class="p-avatar" style="background:var(--pink);">林</div>
+          <div class="p-name">小红书博主</div>
+          <div class="p-tag">粉丝 5k-50k · 日更压力</div>
+        </div>
+        <div class="p-quote">"每天花 3h 找选题，写完还得改一版发即刻"</div>
+        <div class="p-needs">
+          <span class="p-need" style="background:var(--pink-light);color:var(--pink);">选题灵感</span>
+          <span class="p-need" style="background:var(--pink-light);color:var(--pink);">多平台分发</span>
+          <span class="p-need" style="background:var(--pink-light);color:var(--pink);">种草文案</span>
+        </div>
+      </div>
+      <!-- 抖音创作者 -->
+      <div class="persona">
+        <div class="p-header">
+          <div class="p-avatar" style="background:var(--purple);">陈</div>
+          <div class="p-name">抖音创作者</div>
+          <div class="p-tag">短视频 · 文案是灵魂</div>
+        </div>
+        <div class="p-quote">"视频拍好了，爆款钩子根本写不出来"</div>
+        <div class="p-needs">
+          <span class="p-need" style="background:var(--purple-light);color:var(--purple);">爆款文案</span>
+          <span class="p-need" style="background:var(--purple-light);color:var(--purple);">视频配图</span>
+          <span class="p-need" style="background:var(--purple-light);color:var(--purple);">钩子模板</span>
+        </div>
+      </div>
+      <!-- 大学生自媒体 -->
+      <div class="persona">
+        <div class="p-header">
+          <div class="p-avatar" style="background:var(--teal);">王</div>
+          <div class="p-name">大学生自媒体</div>
+          <div class="p-tag">零预算 · 什么都想试</div>
+        </div>
+        <div class="p-quote">"想同时做小红书和抖音，一个人忙不过来"</div>
+        <div class="p-needs">
+          <span class="p-need" style="background:var(--teal-light);color:var(--teal);">零成本</span>
+          <span class="p-need" style="background:var(--teal-light);color:var(--teal);">一键多平台</span>
+          <span class="p-need" style="background:var(--teal-light);color:var(--teal);">快速出稿</span>
+        </div>
+      </div>
+      <!-- 运营实习生 -->
+      <div class="persona">
+        <div class="p-header">
+          <div class="p-avatar" style="background:var(--blue);">周</div>
+          <div class="p-name">运营实习生</div>
+          <div class="p-tag">执行层 · 多账号管理</div>
+        </div>
+        <div class="p-quote">"每天帮 3 个号写文案，重复劳动没有成长"</div>
+        <div class="p-needs">
+          <span class="p-need" style="background:var(--blue-light);color:var(--blue);">批量生成</span>
+          <span class="p-need" style="background:var(--blue-light);color:var(--blue);">品牌调性</span>
+          <span class="p-need" style="background:var(--blue-light);color:var(--blue);">审核流程</span>
+        </div>
+      </div>
+      <!-- 个人IP创业者 -->
+      <div class="persona">
+        <div class="p-header">
+          <div class="p-avatar" style="background:var(--amber);">赵</div>
+          <div class="p-name">个人IP创业者</div>
+          <div class="p-tag">一人公司 · 效率即生命</div>
+        </div>
+        <div class="p-quote">"内容是增长飞轮，重复劳动拖垮产出节奏"</div>
+        <div class="p-needs">
+          <span class="p-need" style="background:var(--amber-light);color:var(--amber);">批量生产</span>
+          <span class="p-need" style="background:var(--amber-light);color:var(--amber);">数据驱动</span>
+          <span class="p-need" style="background:var(--amber-light);color:var(--amber);">品牌一致</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>AI Content Factory Pro · Portfolio 01/04</span>
+    <span>项目背景与用户分析</span>
+  </div>
+
+</div>
+</body>
+</html>
