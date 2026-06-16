@@ -312,7 +312,7 @@ ai-content-factory-pro/
 ├── docs/                        # 设计文档
 │   ├── portfolio-01-background.html   # 项目背景 & 用户分析
 │   ├── portfolio-02-workflow.html     # Workflow 设计
-│   ├── portfolio-03-agent-arch.html   # Agent 架构设计
+│   ├── portfolio-03-agent-architecture.html   # Agent 架构设计
 │   ├── portfolio-04-tiktok-agent.html # TikTok Agent 模块
 │   ├── portfolio-05-results.html      # 项目成果 & 经验
 │   └── portfolio-06-hitl.html         # HITL 机制设计
