@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VIBE · 社交趋势情报 Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#151821; --panel2:#1c2030; --line:#272c3a;
+    --txt:#e8ebf2; --sub:#9aa3b8; --accent:#FE2C55; --cyan:#25F4EE; --green:#3ad29f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px;line-height:1.5}
+  h1{font-size:22px;letter-spacing:.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--sub);font-size:13px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:.6px}
+  .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+  .bar .name{width:70px;color:var(--sub)}
+  .bar .track{flex:1;height:8px;background:var(--panel2);border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:6px}
+  .bar .val{width:42px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--panel2);color:var(--sub);margin:2px}
+  .pill.hot{background:rgba(254,44,85,.15);color:var(--accent)}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .row:last-child{border-bottom:none}
+  .row b{color:var(--cyan);font-variant-numeric:tabular-nums}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
+  .btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:10px;font-size:14px}
+  #recs .rec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  #recs .expr{font-size:16px;font-weight:700;margin-bottom:6px}
+  #recs .meta{color:var(--sub);font-size:12px;margin-bottom:8px}
+  #recs .reason{font-size:13px;color:var(--txt);border-left:3px solid var(--cyan);padding-left:10px;margin:8px 0}
+  #recs .tags{margin-top:6px}
+  .status{font-size:12px;color:var(--sub);margin-top:6px}
+  .loading{opacity:.5}
+</style>
+</head>
+<body>
+  <h1>VIBE · <span>社交趋势情报</span> Dashboard</h1>
+  <div class="sub">照片理解 → 趋势匹配 → Top 5 推荐 · 数据源：Mock / 真实 API 自动切换</div>
+
+  <div class="controls">
+    <input id="intent" placeholder="用户意图，如：最近火一点，但不要太俗，冷感一点" style="min-width:280px" />
+    <select id="platform">
+      <option value="">全部平台</option>
+      <option value="tiktok">TikTok</option>
+      <option value="douyin">抖音</option>
+      <option value="xiaohongshu">小红书</option>
+      <option value="instagram">Instagram</option>
+    </select>
+    <label class="sub" style="display:flex;align-items:center;gap:6px">
+      <input type="file" id="photo" accept="image/*" style="width:200px" /> 照片(可选)
+    </label>
+    <button class="btn" onclick="getRecs()">生成推荐</button>
+    <button class="btn ghost" onclick="refresh()">刷新数据</button>
+  </div>
+  <div class="status" id="status">就绪</div>
+
+  <div class="grid" id="dash">
+    <div class="card"><h3>平台趋势分布</h3><div id="platforms"></div></div>
+    <div class="card"><h3>趋势生命周期</h3><div id="lifecycle"></div></div>
+    <div class="card"><h3>情绪热度 Top</h3><div id="emotions"></div></div>
+    <div class="card"><h3>跨平台趋势</h3><div id="cross"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3>热门表达 Top 10</h3><div id="hot"></div></div>
+  <div class="card" style="margin-top:16px"><h3>上升趋势音乐</h3><div id="music"></div></div>
+
+  <h3 style="margin-top:24px;font-size:15px">🎯 Top 5 推荐</h3>
+  <div id="recs"></div>
+
+<script>
+const api = (p, opt) => fetch(p, opt).then(r => r.json()).catch(e => ({error:String(e)}));
+
+function bars(el, items, max){
+  el.innerHTML = items.map(it => `
+    <div class="bar">
+      <span class="name">${it.name}</span>
+      <span class="track"><span class="fill" style="width:${Math.max(3,(it.val/max*100))}%"></span></span>
+      <span class="val">${it.val}</span>
+    </div>`).join('');
+}
+
+async function loadDashboard(){
+  const d = await api('/api/dashboard');
+  if(d.error){ document.getElementById('status').textContent = 'Dashboard 加载失败: '+d.error; return; }
+  const plats = Object.entries(d.platforms||{}).map(([k,v])=>({name:k,val:v.avg_score}));
+  bars(document.getElementById('platforms'), plats, 100);
+  const life = Object.entries(d.trendLifecycle||{}).map(([k,v])=>({name:k,val:v}));
+  bars(document.getElementById('lifecycle'), life, Math.max(1,...life.map(x=>x.val)));
+  bars(document.getElementById('emotions'), (d.emotionTrends||[]).map(x=>({name:x.emotion,val:x.count})), Math.max(1,...(d.emotionTrends||[]).map(x=>x.count)));
+  document.getElementById('cross').innerHTML = (d.crossPlatformTrends||[]).map(x=>
+    `<div class="row"><span>${x.content}</span><b>${x.platforms}平台</b></div>`).join('') || '<div class="sub">暂无</div>';
+  document.getElementById('hot').innerHTML = (d.hotExpressions||[]).map(x=>
+    `<div class="row"><span>${x.text}</span><b>${x.trend_score}</b></div>`).join('') || '<div class="sub">暂无</div>';
+  document.getElementById('music').innerHTML = (d.risingMusic||[]).map(x=>
+    `<div class="row"><span>《${x.title}》— ${x.artist}</span><b>${x.heat_score}</b></div>`).join('') || '<div class="sub">暂无</div>';
+}
+
+async function getRecs(){
+  const intent = document.getElementById('intent').value;
+  const platform = document.getElementById('platform').value;
+  const photo = document.getElementById('photo').files[0];
+  const status = document.getElementById('status');
+  status.textContent = '生成中…'; status.classList.add('loading');
+  let opt;
+  if(photo){
+    const fd = new FormData();
+    fd.append('file', photo); fd.append('intent', intent); fd.append('platform', platform);
+    opt = {method:'POST', body: fd};
+  } else {
+    opt = {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({intent, platform})};
+    // recommendations 同时支持 Form；无照片走 JSON 需后端兼容 → 用 Form 统一
+    const fd = new FormData();
+    fd.append('intent', intent); fd.append('platform', platform);
+    opt = {method:'POST', body: fd};
+  }
+  const r = await api('/api/recommendations', opt);
+  status.classList.remove('loading');
+  if(r.error){ status.textContent = '推荐失败: '+r.error; return; }
+  status.textContent = '完成 · 已返回 '+(r.recommendations||[]).length+' 条';
+  renderRecs(r.recommendations||[]);
+}
+
+function renderRecs(recs){
+  const el = document.getElementById('recs');
+  el.innerHTML = recs.map((r,i)=>`
+    <div class="rec">
+      <div class="expr">#${i+1} ${r.expression_text}</div>
+      <div class="meta">平台 ${r.expression_platform} · 趋势分 ${r.expression_trend_score} · 照片契合 ${r.photo_match_score} · ${r.trend_status} · <span class="pill ${r.source_status==='Verified Trend'?'hot':''}">${r.source_status}</span></div>
+      <div class="reason">${r.reason}</div>
+      <div class="meta">🎵 ${r.music_title? '《'+r.music_title+'》— '+r.music_artist : '无'}</div>
+      <div class="tags">${(r.hashtags||[]).map(t=>`<span class="pill">#${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+async function refresh(){
+  const r = await api('/api/trends/refresh', {method:'POST'});
+  document.getElementById('status').textContent = r.status==='ok' ? '数据已刷新 ✅' : '刷新失败';
+  loadDashboard();
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

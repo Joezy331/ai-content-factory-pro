@@ -24,6 +24,16 @@ import json
 import random
 import os
 
+# ==================== VIBE — Social Trend Intelligence Backend ====================
+# 照片理解 → 趋势匹配 → Top 5 推荐。作为独立 router 挂载，不改动既有 7 个 Agent 路由。
+try:
+    from vibe.api.routes import router as vibe_router
+    VIBE_AVAILABLE = True
+except Exception as _vibe_err:  # pragma: no cover - 模块缺失不阻断主服务
+    vibe_router = None
+    VIBE_AVAILABLE = False
+    print(f"[warn] VIBE 模块未加载: {_vibe_err}")
+
 # ==================== App 初始化 ====================
 
 app = FastAPI(
@@ -42,6 +52,10 @@ app.add_middleware(
 
 # 静态文件服务
 app.mount("/static", StaticFiles(directory="assets"), name="assets")
+
+# VIBE 路由挂载（照片理解 / 趋势匹配 / 推荐）
+if VIBE_AVAILABLE:
+    app.include_router(vibe_router)
 
 
 # ==================== 数据模型 ====================
@@ -454,6 +468,18 @@ async def get_platforms():
 
 
 # ==================== 启动 ====================
+
+@app.on_event("startup")
+async def _vibe_startup():
+    """VIBE：DB 为空时自动种子（首次启动 / 测试）。"""
+    if VIBE_AVAILABLE:
+        try:
+            from vibe.database.store import get_store
+            from vibe.trend_engine.pipeline import ensure_seeded
+            ensure_seeded(get_store())
+        except Exception as _e:  # pragma: no cover
+            print(f"[warn] VIBE 种子初始化失败: {_e}")
+
 
 if __name__ == "__main__":
     print("🏭 AI Content Factory Pro 启动中...")

@@ -292,6 +292,44 @@ AI 生成内容
 
 ---
 
+## 🌐 VIBE — 社交趋势情报后端（照片 → 趋势 → 推荐）
+
+VIBE 是一个独立的「社交趋势情报引擎」模块（`vibe/`），与主 Agent 平台共享同一 FastAPI 服务：用户上传照片 → 视觉分析 → PhotoSemanticProfile → 趋势匹配 → **Top 5 推荐（文案 + BGM + 标签 + 照片契合度）**。
+
+**架构（Provider / Adapter 模式，1:1 对应 spec）**
+```
+Photo → Vision → PhotoSemanticProfile
+  → TrendQueryGenerator → TrendQuery
+  → SocialSearchOrchestrator（TikTok/Douyin/XHS/Instagram + Music，并发容错）
+  → RawData → Normalization → ExpressionExtraction → Deduplication
+  → SemanticClustering → TrendScoring（热度30% + 增长25% + 互动15% + 新鲜15% + 跨平台10% + 持续5%）
+  → TrendDB（SQLite / Supabase）→ VectorSearch → AIReRanking → Top 5
+```
+
+**合规优先**：只走官方 API，绝不爬取/绕过限流；无凭证时自动降级 Mock，并在 `source_status` 标记 `Demo Trend`。详见 `vibe/PROVIDER_INTEGRATION.md`。
+
+**API 端点（已挂载到主服务 `/api`）**
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/analyze-photo` | 上传照片 → 语义档案 + 生成 Query |
+| POST | `/api/trends/search` | 关键词/意图 → 趋势检索 |
+| POST | `/api/recommendations` | 照片+意图 → Top 5 推荐 |
+| GET  | `/api/trends/expressions` `/music` `/hashtags` `/cross-platform` | 各类趋势数据 |
+| GET  | `/api/dashboard` | BI 聚合数据 |
+| POST | `/api/trends/refresh` | 重新采集/评分/入库 |
+| GET  | `/api/vibe-dashboard` | 趋势情报看板前端页面 |
+| GET  | `/api/vibe/health` | 各 Provider 就绪状态 |
+
+**本地运行**
+```bash
+pip install -r requirements.txt
+python app.py                 # 启动后访问 http://localhost:8000/api/vibe-dashboard
+# 测试
+pytest vibe/tests -q
+```
+
+---
+
 ## 📂 项目结构
 
 ```
@@ -316,8 +354,20 @@ ai-content-factory-pro/
 │   ├── portfolio-04-tiktok-agent.html # TikTok Agent 模块
 │   ├── portfolio-05-results.html      # 项目成果 & 经验
 │   └── portfolio-06-hitl.html         # HITL 机制设计
-└── assets/                      # 静态资源
-    └── logo.svg                       # 项目 Logo
+├── assets/                      # 静态资源
+│   └── logo.svg                       # 项目 Logo
+├── vibe/                        # VIBE 社交趋势情报后端（照片→趋势→推荐）
+│   ├── providers/               # Provider/Adapter（Mock + 真实平台兜底）
+│   ├── trend_engine/            # 归一化/去重/聚类/评分/并发编排
+│   ├── matching/                # Photo Match 评分 + Top5 推荐引擎
+│   ├── vision/                  # 照片语义分析（LLM Vision / 启发式降级）
+│   ├── database/                # SQLite/Supabase store + schema.sql
+│   ├── mock_data/               # 150+表达 / 80音乐 / 100标签 / 500快照
+│   ├── api/routes.py            # VIBE API 路由（挂到主服务 /api）
+│   ├── dashboard.html           # 趋势情报看板前端
+│   ├── .env.example             # 环境变量模板
+│   └── PROVIDER_INTEGRATION.md  # 真实数据源接入指南（合规优先）
+└── vibe/tests/                  # pytest：pipeline / matching / vision / api
 ```
 
 ---
@@ -373,6 +423,6 @@ ai-content-factory-pro/
 
 **AI Content Factory Pro** — *AI做执行，人做决策*
 
-
+Made with ❤️ by AI Product Manager
 
 </div>
